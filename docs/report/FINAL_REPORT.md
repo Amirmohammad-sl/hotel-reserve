@@ -1,7 +1,7 @@
 # گزارش نهایی و مستندات فنی سامانه رزرواسیون هتل
 > **پروژه پایانی درس برنامه‌نویسی وب**  
 > **سامانه جامع جستجو، مدیریت و رزرواسیون هتل** (Hotel Booking & Management System)  
-> **نیم‌سال تحصیلی:** پاییز ۱۴۰۳ (۲۰۲۶)  
+> **نیم‌سال تحصیلی:** پاییز ۱۴۰۵ (۲۰۲۶)  
 > **توسعه‌دهندگان (تیم دونفره):**  
 > - **اپراتور A:** امیرمحمد سلیمانی (`Amirmohammad-sl`) — امضا: `amirmohammad.slmni@gmail.com`  
 > - **اپراتور B:** مهدی مرادی (`mahdimoradi-tech`) — امضا: `mahdimoradi.tech@gmail.com`  
@@ -16,9 +16,9 @@
 |---|---|---|
 | **Backend Framework** | Python 3.12 + Django 5.1.x | استفاده از Plain Django Views و Django Forms بدون DRF طبق ضوابط درس |
 | **Database** | PostgreSQL 16+ | اعتبارسنجی سطح دیتابیس (`CheckConstraint`)، کلیدهای خارجی با کنترل دقیق یکپارچگی |
-| **Frontend Framework** | React 19 + Vite 6 + Tailwind CSS 4 | تک‌صفحه‌ای (SPA) کاملاً RTL با فونت وزیرمتن و طراحی ریسپانسیو |
+| **Frontend Framework** | React 19 + Vite 8 + Tailwind CSS 4 | تک‌صفحه‌ای (SPA) کاملاً RTL با فونت وزیرمتن، تقویم شمسی مستقل و طراحی ریسپانسیو |
 | **Authentication** | Django Session Auth + CSRF Cookies | نشست‌های امن سرور بر بستر کوکی `HttpOnly`، پشتیبانی از `remember_me` و توکن امنیتی CSRF |
-| **Testing Suite** | Django Test Runner + Coverage.py + Node Smoke | **۳۱۳ تست خودکار** (۲۹۹ تست یکپارچه بک‌اند + ۱۴ تست رابط کاربری فرانت‌اند) با پوشش بالای ۸۰٪ |
+| **Testing Suite** | Django Test Runner + Coverage.py + Node Smoke | **۳۱۶ تست خودکار** (۳۰۲ تست واحد و یکپارچه بک‌اند + ۱۴ تست رابط کاربری فرانت‌اند) با پوشش **۹۷٪** |
 | **Logging & Audit** | Python Standard Logging (`backend/logs/`) | سه کانال تفکیک‌شده: لاگ ساختاریافته درخواست‌ها (`app.log`)، رویدادهای امنیتی (`security.log`) و خطاها (`error.log`) |
 
 ---
@@ -48,10 +48,10 @@
 
 | لایه سیستم | فناوری انتخاب‌شده | نسخه / ابزار | دلیل انتخاب و ویژگی‌های فنی |
 |---|---|---|---|
-| **Frontend (کلاینت)** | React SPA | React 18 + Vite | معماری تک‌صفحه‌ای سبک، سریع و ماژولار بدون وابستگی به TypeScript (جاوااسکریپت خالص طبق الزامات درس) |
-| **Styling & UI** | Tailwind CSS | Tailwind v3 | طراحی واکنش‌گرا (Responsive) سازگار با استانداردهای راست‌به‌چپ (RTL) و قلم استاندارد وزیرمتن (Vazirmatn) |
-| **Backend (وب‌سرویس)** | Django | Python 3.12 + Django 5.x | وب‌ویوهای صریح جنگو (Plain Views) مبتنی بر فرم‌های اعتبارسنجی (`Django Forms`) بدون استفاده از فریم‌ورک‌های سنگین خارجی مانند DRF |
-| **پایگاه داده (DB)** | PostgreSQL | PostgreSQL 16 | پایگاه داده رابطه‌ای قدرتمند، پشتیبانی از قفل‌گذاری سطری بدبینانه (`SELECT FOR UPDATE`)، قیود جامعیت داده‌ها (`CheckConstraint`, `UniqueConstraint`) و تراکنش‌های اتمیک |
+| **Frontend (کلاینت)** | React SPA | React 19 + Vite 8 | معماری تک‌صفحه‌ای سبک، سریع و ماژولار بدون وابستگی به TypeScript (جاوااسکریپت خالص طبق الزامات درس) به همراه تقویم شمسی مستقل (`jalali.js`) و Lazy Loading مسیرها |
+| **Styling & UI** | Tailwind CSS | Tailwind CSS v4 | طراحی واکنش‌گرا (Responsive) سازگار با استانداردهای راست‌به‌چپ (RTL) و قلم استاندارد وزیرمتن (`@fontsource/vazirmatn`) |
+| **Backend (وب‌سرویس)** | Django | Python 3.12 + Django 5.1.x | وب‌ویوهای صریح جنگو (Plain Views) مبتنی بر فرم‌های اعتبارسنجی (`Django Forms`) بدون استفاده از فریم‌ورک‌های سنگین خارجی مانند DRF |
+| **پایگاه داده (DB)** | PostgreSQL | PostgreSQL 16+ | پایگاه داده رابطه‌ای قدرتمند، پشتیبانی از قفل‌گذاری سطری بدبینانه (`SELECT FOR UPDATE`)، قیود جامعیت داده‌ها (`CheckConstraint`, `UniqueConstraint`) و تراکنش‌های اتمیک |
 | **احراز هویت و امنیت** | Django Session Auth | Session Cookie + CSRF | استفاده از کوکی‌های ایمن سشن (`HttpOnly`, `SameSite=Lax`) و توکن‌های محافظت از حمله جعل درخواست میان‌وب‌گاهی (`CSRF`) |
 | **تایید هویت ایمیل** | Stateless Signed Tokens | `django.core.signing.TimestampSigner` | اعتبارسنجی بدون حالت و ۴۸ ساعته با امضای رمزنگاری‌شده بدون نیاز به ایجاد جداول سربار در پایگاه داده |
 | **مدیریت لاگ و مانیتورینگ** | Python Logging | File & Stream Handlers | جداسازی کانال‌های لاگ امنیتی (`apps.security`)، لاگ عمومی درخواست‌ها (`apps.core.middleware`) و رهگیری رخدادهای تجاری |
@@ -82,15 +82,15 @@ flowchart TD
 
     subgraph AppViewLayer["۳. لایه منطق وب و کنترلرها (Application & Views Layer)"]
         V_Accounts["apps.accounts (احراز هویت، ثبت‌نام، خروج، /me/، تایید ایمیل و ارسال مجدد)"]
-        V_Hotels["apps.hotels (کاتالوگ هتل‌ها، جستجوی بلادرنگ، CRUD هتل و اتاق با تفکیک مالکیت 404)"]
+        V_Hotels["apps.hotels (کاتالوگ هتل‌ها، جستجو و فیلتر ستاره/مرتب‌سازی، CRUD هتل و اتاق با تفکیک مالکیت 404)"]
         V_Bookings["apps.bookings (استعلام قیمت، اعتبارسنجی کدهای تخفیف، ثبت و لغو اتمیک رزرو)"]
-        V_Core["apps.core (هندلرهای خطای 400/401/403/404/500، پاکت پاسخ استاندارد JSON)"]
+        V_Core["apps.core (هندلرهای خطای 400/403/404/500، پاکت پاسخ استاندارد JSON)"]
     end
 
     subgraph DomainLayer["۴. لایه دامنه و مدل‌های سفارشی (Domain & Custom Managers Layer)"]
-        M_User["UserManager & User Model (مدیریت کاربران، فیلتر guests/managers)"]
-        M_Hotel["HotelQuerySet & Hotel Model (فیلترهای active/city/price، واکشی بهینه select_related)"]
-        M_Booking["BookingQuerySet & Booking Model (محاسبه تداخل بازه‌ها، رزروهای فعال/لغوشده)"]
+        M_User["UserManager & UserQuerySet (مدیریت کاربران، فیلتر guests/managers)"]
+        M_Hotel["HotelQuerySet & RoomTypeQuerySet (فیلترهای active/in_city/owned_by، محاسبه min_price و ظرفیت)"]
+        M_Booking["BookingQuerySet & DiscountCodeManager (محاسبه تداخل بازه‌ها، رزروهای فعال، اعتبار کد تخفیف)"]
         M_Service["Availability Service & Pricing Engine (سنجش ظرفیت، محاسبه پیش‌فاکتور و تخفیف)"]
     end
 
@@ -127,20 +127,20 @@ sequenceDiagram
     React->>MW: POST /api/bookings/quote/ (check_in, check_out, room_type, discount_code)
     MW->>MW: ثبت زمان شروع در RequestLogMiddleware
     MW->>MW: اعتبارسنجی کوکی سشن و توکن CSRF
-    MW->>View: هدایت درخواست به quote_booking_view
-    View->>Manager: اعتبارسنجی فرم و فراخوانی calculate_booking_quote
+    MW->>View: هدایت درخواست به quote_view
+    View->>Manager: اعتبارسنجی BookingQuoteForm و فراخوانی calculate_booking_quote
     Manager->>DB: کوئری محاسبه ظرفیت آزاد اتاق در بازه زمانی انتخابی
     DB-->>Manager: بازگرداندن تعداد اتاق‌های رزرو شده
-    Manager->>Manager: ارزیابی شروط کد تخفیف (تاریخ، حداقل مبلغ، سقف مصرف)
+    Manager->>Manager: ارزیابی شروط کد تخفیف (فعال بودن، بازه اعتبار، سقف مصرف)
     Manager-->>View: بازگرداندن پیش‌فاکتور (قیمت پایه، مبلغ تخفیف، قیمت نهایی)
     View-->>MW: پاسخ استاندارد 200 با پاکت {"data": {...}}
     MW->>MW: لاگ زمان پاسخ‌دهی (duration_ms)
     MW-->>React: تحویل پیش‌فاکتور رسمی به کلاینت
     React-->>Guest: نمایش پیش‌فاکتور شفاف به مهمان
 
-    Guest->>React: کلیک «تأیید و پرداخت نهایی رزرو»
-    React->>MW: POST /api/bookings/ (room_type, check_in, check_out, guest_count, discount_code)
-    MW->>MW: بررسی دکوراتورهای @login_required_json و @verified_required
+    Guest->>React: کلیک «تأیید و ثبت نهایی رزرو»
+    React->>MW: POST /api/bookings/ (room_type, check_in, check_out, rooms_count, guests_count, discount_code)
+    MW->>MW: بررسی دکوراتورهای @role_required("guest") و @verified_required
     Note over MW: در صورت عدم تایید ایمیل، خطای 403 بازگردانده می‌شود
     MW->>View: هدایت درخواست به booking_create_view
     View->>DB: آغاز تراکنش اتمیک transaction.atomic()
@@ -155,9 +155,9 @@ sequenceDiagram
         View->>DB: ثبت رکورد رزرو با وضعیت confirmed
         View->>DB: افزایش شمارنده مصرف کد تخفیف (used_count + 1)
         View->>DB: Commit موفقیت‌آمیز تراکنش
-        View-->>MW: پاسخ HTTP 201 Created با شناسه رزرو
+        View-->>MW: پاسخ HTTP 201 Created با اطلاعات رزرو
         MW-->>React: دریافت نتیجه رزرو قطعی
-        React-->>Guest: هدایت به صفحه جزئیات رزرو با پیام موفقیت
+        React-->>Guest: نمایش پیام موفقیت و مشاهده در «رزروهای من»
     end
 ```
 
@@ -171,25 +171,25 @@ sequenceDiagram
 |---|:---:|:---:|:---:|:---:|
 | **مشاهده کاتالوگ و جستجوی هتل‌ها** | مجاز (Public) | مجاز | مجاز | مجاز |
 | **مشاهده جزئیات هتل و اتاق‌ها** | مجاز (Public) | مجاز | مجاز | مجاز |
-| **استعلام قیمت و پیش‌فاکتور** | مجاز (Public) | مجاز | مجاز | مجاز |
-| **ثبت‌نام و ایجاد حساب کاربری** | مجاز | – | – | مجاز |
-| **ورود، خروج و بررسی سشن (`/me/`)** | ورود/ثبت‌نام | مجاز | مجاز | مجاز |
-| **تایید ایمیل و درخواست مجدد لینک** | مجاز با توکن | مجاز | مجاز | مجاز |
-| **ثبت قطعی رزرو اتاق** | نیازمند ورود (۴۰۱) | مجاز (ایمیل تاییدشده) | ممنوع (۴۰۳) | مجاز |
-| **مشاهده تاریخچه رزروهای شخصی** | ممنوع (۴۰۱) | مجاز | ممنوع (۴۰۳) | مجاز |
-| **لغو رزروهای شخصی (پیش از موعد)** | ممنوع (۴۰۱) | مجاز | ممنوع (۴۰۳) | مجاز |
-| **ایجاد، ویرایش و حذف هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | دسترسی کامل |
-| **تعریف انواع اتاق و تعیین قیمت** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | دسترسی کامل |
-| **ایجاد و مدیریت کدهای تخفیف** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | دسترسی کامل |
-| **مشاهده تقویم و ماتریس ظرفیت هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | دسترسی کامل |
-| **مشاهده لیست رزروهای ورودی هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | دسترسی کامل |
-| **پنل مدیریت جنگو (`/admin/`)** | ممنوع (۴۰۳/Redirect) | ممنوع (۴۰۳) | ممنوع (بدون دسترسی Staff) | دسترسی کامل |
+| **استعلام قیمت و اعتبارسنجی کد تخفیف** | ممنوع (۴۰۱) | مجاز | ممنوع (۴۰۳) | بر اساس `role` (پیش‌فرض: `manager` → ۴۰۳) |
+| **ثبت‌نام و ایجاد حساب کاربری** | مجاز | مجاز (اندپوینت عمومی) | مجاز (اندپوینت عمومی) | مجاز |
+| **ورود، خروج و بررسی سشن (`/me/`)** | ورود / `/me/` (`null`) | مجاز | مجاز | مجاز |
+| **تایید ایمیل و درخواست مجدد لینک** | تایید با توکن (`verify-email`) | مجاز | مجاز | مجاز |
+| **ثبت قطعی رزرو اتاق** | ممنوع (۴۰۱) | مجاز (ایمیل تاییدشده) | ممنوع (۴۰۳) | بر اساس `role` (۴۰۳) |
+| **مشاهده تاریخچه رزروهای شخصی** | ممنوع (۴۰۱) | مجاز | ممنوع (۴۰۳) | بر اساس `role` (۴۰۳) |
+| **لغو رزروهای شخصی (پیش از موعد)** | ممنوع (۴۰۱) | مجاز (فقط رزرو خود) | ممنوع (۴۰۳) | بر اساس `role` (۴۰۳) |
+| **ایجاد، ویرایش و حذف هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (ایجاد نیازمند ایمیل تاییدشده؛ فقط هتل‌های خود) | مجاز (به‌عنوان `manager`) |
+| **تعریف انواع اتاق و تعیین قیمت** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | مجاز |
+| **ایجاد و مدیریت کدهای تخفیف** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | مجاز |
+| **مشاهده تقویم و ماتریس ظرفیت هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | مجاز |
+| **مشاهده لیست رزروهای ورودی هتل** | ممنوع (۴۰۱) | ممنوع (۴۰۳) | مجاز (فقط هتل‌های خود) | مجاز |
+| **پنل مدیریت جنگو (`/admin/`)** | ریدایرکت ورود ادمین | ممنوع (نیازمند `is_staff`) | ممنوع (نیازمند `is_staff`) | دسترسی کامل |
 
 ---
 
 ## ۵. امنیت و تدابیر ضد نفوذ در معماری
 
-1. **جلوگیری از حدس‌زدن شناسه‌ها (Anti-Enumeration Protection):** در صورتی که مدیر هتل قصد دسترسی، ویرایش یا حذف منبع متعلق به مدیر دیگری را داشته باشد، سیستم به جای خطای ۴۰۳، پاسخ **404 Not Found** ارسال می‌کند تا از وجود شناسه هتل یا اتاق در سیستم اطلاعی نشت پیدا نکند.
+1. **جلوگیری از حدس‌زدن شناسه‌ها (Anti-Enumeration Protection):** در صورتی که مدیر هتل قصد دسترسی، ویرایش یا حذف منبع متعلق به مدیر دیگری را داشته باشد، کوئری مستقیماً با `owned_by(request.user)` محدود شده و سیستم به جای خطای ۴۰۳، پاسخ **404 Not Found** ارسال می‌کند تا از وجود شناسه هتل، اتاق یا کد تخفیف در سیستم اطلاعی نشت پیدا نکند.
 2. **عدم ذخیره‌سازی داده‌های حساس در لاگ‌ها (Hard Rule 9):** کلمات عبور، کلیدهای کامل سشن و محتوای حساس به هیچ عنوان لاگ نمی‌شوند؛ در لاگ‌های امنیتی تنها شناسه کاربر، متد، مسیر و آدرس IP ثبت می‌گردد.
 3. **حفاظت در برابر شرایط مسابقه (Race Condition):** قفل سطری PostgreSQL بر روی جدول `RoomType` به همراه تراکنش‌های `atomic` مانع از رزرو همزمان بیش از ظرفیت (Overbooking) توسط چند کاربر همزمان می‌شود.
 4. **توکن‌های بدون حالت با امنیت بالا:** توکن‌های تایید ایمیل به کمک الگوریتم امضای هش با کلید رمز (`SECRET_KEY`) و سالت اختصاصی تولید شده و انقضای ۴۸ ساعته آن‌ها بدون وابستگی به دیتابیس به صورت ریاضی ارزیابی می‌شود.
@@ -215,7 +215,7 @@ sequenceDiagram
 
 ### ۱.۲. خط لوله پردازش درخواست‌ها (Request Middleware Pipeline)
 هنگام ورود هر درخواست HTTP به سرور:
-1. **ثبت لاگ و زمان‌سنجی (`RequestLogMiddleware`):** زمان ورود درخواست ثبت شده و پس از اتمام پردازش، متد HTTP، مسیر URL، کد وضعیت پاسخ، شناسه کاربر لاگین‌شده (یا `anon`) و مدت زمان پردازش به میلی‌ثانیه (`duration_ms`) در لاگر `apps.core.middleware` ذخیره می‌شود. درخواست‌های بیش از ۵۰۰ میلی‌ثانیه به عنوان اخطار کندی ثبت می‌شوند.
+1. **ثبت لاگ و زمان‌سنجی (`RequestLogMiddleware`):** زمان ورود درخواست ثبت شده و پس از اتمام پردازش، متد HTTP، مسیر کامل URL، کد وضعیت پاسخ، شناسه کاربر لاگین‌شده (یا `anon`) و مدت زمان پردازش به میلی‌ثانیه (`duration_ms`) در لاگر `apps.core.middleware` با سطح `INFO` ذخیره می‌شود (بدون ثبت گذرواژه، توکن یا بدنه درخواست).
 2. **مدیریت نشست (`SessionMiddleware`):** کوکی نشست امن کاربر واکشی و داده‌های سشن از جدول دیتابیس بازخوانی می‌شوند.
 3. **محافظت CSRF (`CsrfViewMiddleware`):** برای متدهای تغییردهنده وضعیت (POST, PUT, DELETE)، هدر `X-CSRFToken` با مقدار توکن کوکی مقایسه و اعتبارسنجی می‌شود.
 
@@ -254,13 +254,10 @@ flowchart TD
 4. سیستم به طور خودکار توکن تایید ایمیل را تولید و از طریق سرویس ایمیل برای کاربر ارسال می‌کند.
 
 #### ب) فرآیند تایید ایمیل با توکن رمزشده (`POST /api/auth/verify-email/`)
-1. مهمان یا مدیر روی پیوند ارسالی در ایمیل کلیک می‌کند (`/verify-email?token=<token>`).
-2. کلاینت توکن را به اندپوینت تایید ارسال می‌نماید.
-3. تابع `verify_token`:
-   - امضای توکن را با کلید مخفی و سالت اختصاصی ارزیابی می‌کند (`BadSignature` -> خطای ۴۰۰).
-   - سن مهر زمانی توکن را می‌سنجد (`max_age=172800` معادل ۴۸ ساعت؛ در صورت انقضا -> خطای ۴۰۰).
-   - شناسه کاربر را استخراج و در صورت حذف کاربر، خطای ۴۰۰ صادر می‌کند.
-4. فیلد `email_verified = True` در دیتابیس ذخیره شده و موفقیت عملیات در `apps.security` ثبت می‌گردد.
+- **گام ۱:** مهمان یا مدیر روی پیوند ارسالی در ایمیل کلیک می‌کند (`/verify-email?token=<token>`).
+- **گام ۲:** کلاینت توکن را به اندپوینت تایید ارسال می‌نماید.
+- **گام ۳:** تابع `verify_token` امضای توکن را با کلید مخفی و سالت اختصاصی ارزیابی می‌کند (`BadSignature` ← خطای ۴۰۰)، سن مهر زمانی توکن را می‌سنجد (`max_age=172800` معادل ۴۸ ساعت؛ در صورت انقضا ← خطای ۴۰۰)، و شناسه کاربر را استخراج می‌کند.
+- **گام ۴:** فیلد `email_verified = True` در دیتابیس ذخیره شده و موفقیت عملیات در `apps.security` ثبت می‌گردد.
 
 #### ج) فرآیند ورود به سامانه و مدیریت نشست (`POST /api/auth/login/`)
 1. کاربر نام‌کاربری یا ایمیل خود را به همراه گذرواژه ارسال می‌کند (`LoginForm`).
@@ -289,40 +286,42 @@ flowchart TD
 #### الف) فرآیند جستجو و فیلتر هتل‌ها (`GET /api/hotels/`)
 ```mermaid
 flowchart TD
-    Req[درخواست جستجو با پارامترهای q, city, min_price, max_price, check_in, check_out] --> Val{اعتبارسنجی SearchForm}
+    Req[درخواست جستجو با پارامترهای q, city, min_price, max_price, check_in, check_out, star_rating, sort] --> Val{اعتبارسنجی SearchForm}
     Val -- تاریخ گذشته یا نامعتبر --> Err[پاسخ 400 Bad Request]
-    Val -- معتبر --> QS[اجرای HotelQuerySet.active]
-    QS --> F_City[فیلتر شهر و تطابق عنوان هتل]
-    F_City --> F_Price[فیلتر بازه قیمت روی اتاق‌های وابسته]
-    F_Price --> F_Avail[محاسبه ظرفیت خالی اتاق‌ها در بازه تاریخی]
-    F_Avail --> Opt[بهینه‌سازی واکشی با select_related و prefetch_related]
-    Opt --> Resp[پاسخ 200 با لیست هتل‌ها، کمترین قیمت هر شب و تصویر]
+    Val -- معتبر --> QS[اجرای HotelQuerySet.active و in_city]
+    QS --> F_Star[فیلتر حداقل ستاره و نرمال‌سازی حروف فارسی/عربی روی q]
+    F_Star --> F_Price[محاسبه min_price در SQL و فیلتر ظرفیت/قیمت اتاق‌ها]
+    F_Price --> Opt[واکشی یکجا با Prefetch و RoomType.objects.with_availability]
+    Opt --> Sort[مرتب‌سازی قیمت/ستاره و ثبت کوکی last_city]
+    Sort --> Resp[پاسخ 200 با لیست هتل‌ها، کمترین قیمت هر شب و تصویر]
 ```
-1. پارامترهای ارسالی در `SearchForm` بررسی می‌شوند (عدم انتخاب تاریخ ورود در گذشته و رعایت `check_out > check_in`).
-2. فیلترها روی متدهای زنجیره‌ای `HotelQuerySet` (`active()`, `by_city()`, `by_price_range()`, `search()`) اعمال می‌شوند.
-3. جهت جلوگیری از مشکل کارایی N+1، هتل‌ها همراه با مالک و امکانات با متدهای `select_related("owner")` و `prefetch_related("room_types__amenities")` واکشی می‌شوند.
+1. پارامترهای ارسالی در `SearchForm` بررسی می‌شوند (عدم انتخاب تاریخ ورود در گذشته، رعایت `check_out > check_in`، `star_rating` بین ۱ تا ۵ و `sort`).
+2. فیلترهای پایه روی متدهای زنجیره‌ای `HotelQuerySet` (`active()`, `in_city()`, `with_min_price()`) اعمال می‌شوند و برای عبارت جستجو (`q`) نرمال‌سازی حروف فارسی و عربی (`ي`↔`ی` و `ك`↔`ک`) در `hotels_list_view` انجام می‌شود.
+3. جهت جلوگیری از مشکل کارایی N+1، هتل‌ها با `with_min_price()` و `Prefetch("room_types", queryset=RoomType.objects.with_availability(check_in, check_out))` بدون بارگذاری اضافی `amenities` واکشی می‌شوند و در صورت وجود `city` کوکی `last_city` برای ۳۰ روز ست می‌گردد.
 
 #### ب) مشاهده جزئیات هتل و اتاق‌ها (`GET /api/hotels/<id>/`)
-- اطلاعات کامل هتل همراه با انواع اتاق‌های موجود بازگردانده می‌شود.
-- در صورت فعال بودن نشست، شناسه هتل به عنوان آخرین هتل‌های مشاهده‌شده (`recent_hotels`) در سشن مهمان نگهداری می‌شود تا در صفحه اصلی دسترسی سریع فراهم باشد.
+- اطلاعات کامل هتل همراه با انواع اتاق‌های موجود و امکانات رفاهی آن‌ها بازگردانده می‌شود.
+- شناسه هتل به عنوان لیست آخرین هتل‌های مشاهده‌شده (`request.session["recent_hotel_ids"]`) با سقف حداکثر ۱۰ هتل در سشن نگهداری می‌شود تا از طریق اندپوینت `/api/hotels/recent/` نمایش داده شود.
 
 ### ۳.۳. فرآیندهای اختصاصی مدیر هتل (Manager CRUD Flows)
 
 #### الف) ایجاد و ویرایش هتل (`POST / PUT /api/manager/hotels/`)
 1. دسترسی با دکوراتورهای `@role_required("manager")` و `@verified_required(methods=["POST"])` بررسی می‌شود.
-2. فرم `HotelForm` اطلاعات ارسالی (نام، شهر، آدرس، امتیاز ستاره) را اعتبارسنجی می‌کند.
+2. فرم `HotelForm` اطلاعات ارسالی (نام، شهر، آدرس، توضیحات، امتیاز ستاره، مختصات و وضعیت فعال) را اعتبارسنجی می‌کند.
 3. فیلد `owner` به طور خودکار برابر با مدیر واردشده (`request.user`) تنظیم می‌شود.
 
 #### ب) تفکیک مالکیت و جلوگیری از افشای داده‌ها (Ownership 404 Guard)
-- در تمامی عملیات ویرایش (`PUT`)، مشاهده جزئیات (`GET`) یا حذف (`DELETE`) هتل یا نوع اتاق:
+- در تمامی عملیات ویرایش (`PUT`/`PATCH`)، مشاهده جزئیات (`GET`) یا حذف (`DELETE`) هتل یا نوع اتاق:
   ```python
-  hotel = get_object_or_404(Hotel.objects.filter(owner=request.user), id=hotel_id)
+  hotel = Hotel.objects.owned_by(request.user).filter(id=hotel_id).first()
+  if not hotel:
+      return json_error("Hotel not found.", status=404)
   ```
-- **تدبیر امنیتی:** اگر مدیر A شناسه هتل مدیر B را درخواست کند، سیستم خطای **404 Not Found** صادر می‌کند تا مهاجم نتواند با حدس زدن شناسه‌ها، ساختار داده‌های دیگران را بررسی کند.
+- **تدبیر امنیتی:** اگر مدیر A شناسه هتل مدیر B را درخواست کند، سیستم خطای **404 Not Found** صادر می‌کند و رویداد را در `apps.security` ثبت می‌نماید تا مهاجم نتواند با حدس زدن شناسه‌ها، ساختار داده‌های دیگران را بررسی کند.
 
 #### ج) مدیریت انواع اتاق (`/api/manager/hotels/<id>/room-types/`)
 - مدیر نوع اتاق جدید (عنوان، ظرفیت، قیمت هر شب و تعداد اتاق فیزیکی موجود) را ثبت و امکانات رفاهی (`Amenity`) را به آن متصل می‌کند.
-- عنوان اتاق درون یک هتل با قود یکتایی `unique_together = [("hotel", "title")]` محافظت می‌شود.
+- عنوان اتاق درون یک هتل با قید یکتایی `UniqueConstraint(fields=["hotel", "title"], name="unique_hotel_roomtype_title")` محافظت می‌شود.
 
 ---
 
@@ -340,18 +339,11 @@ flowchart TD
 ### ۴.۲. فرآیندهای گام‌به‌گام
 
 #### الف) استعلام قیمت و بررسی ظرفیت (`POST /api/bookings/quote/`)
-1. مهمان تاریخ‌های ورود و خروج، تعداد اتاق و کد تخفیف اختیاری را ارسال می‌کند.
-2. سامانه موجودی فعال اتاق را در تمام روزهای بازه ارزیابی می‌کند:
-   - شرط تداخل دو رزرو: `check_in < req_out AND check_out > req_in`.
-   - به دلیل ساعت خروج ۱۲ ظهر و ورود ۱۴ بعدازظهر، خروج در همان روز ورودِ مهمان بعدی (`req_in == exist_out`) مجاز بوده و تداخل محسوب نمی‌شود (Same-day Turnover).
-3. در صورت وجود ظرفیت، قیمت پایه به فرمول `تعداد شب‌ها × قیمت هر شب × تعداد اتاق` محاسبه می‌شود.
-4. در صورت ورود کد تخفیف، اعتبارسنجی شروط در `calculate_discount` انجام می‌پذیرد:
-   - وضعیت فعال بودن (`is_active=True`)
-   - بازه زمانی اعتبار (`valid_from <= today <= valid_to`)
-   - سقف دفعات استفاده (`used_count < max_uses`)
-   - حداقل مبلغ رزرو (`subtotal >= min_booking_amount`)
-   - انطباق با هتل انتخاب‌شده (کوپن هتل دیگر رد می‌شود)
-5. پیش‌فاکتور رسمی با تفکیک قیمت کل، سود تخفیف و مبلغ نهایی تولید می‌شود.
+- **گام ۱:** مهمان لاگین‌شده (`@role_required("guest")`) تاریخ‌های ورود و خروج، تعداد اتاق، تعداد مهمان و کد تخفیف اختیاری را ارسال می‌کند.
+- **گام ۲:** سامانه موجودی فعال اتاق را در تمام روزهای بازه ارزیابی می‌کند: شرط تداخل دو رزرو `check_in < req_out AND check_out > req_in` است و خروج در همان روز ورود مهمان بعدی (`req_in == exist_out`) تداخل محسوب نمی‌شود (Same-day Turnover).
+- **گام ۳:** در صورت وجود ظرفیت، قیمت پایه به فرمول `تعداد شب‌ها × قیمت هر شب × تعداد اتاق` محاسبه می‌شود.
+- **گام ۴:** در صورت ورود کد تخفیف، اعتبارسنجی شروط در `validate_discount_code` و `DiscountCode.objects.get_valid(...)` انجام می‌پذیرد (فعال بودن `is_active=True`، بازه `valid_from <= today <= valid_to`، سقف استفاده `max_uses is None` یا `used_count < max_uses` و انطباق با هتل انتخاب‌شده).
+- **گام ۵:** پیش‌فاکتور رسمی با تفکیک تعداد شب، قیمت پایه، مبلغ تخفیف، قیمت نهایی و وضعیت موجودی تولید می‌شود.
 
 #### ب) ثبت نهایی و قطعی رزرو (`POST /api/bookings/`)
 ```mermaid
@@ -381,16 +373,16 @@ sequenceDiagram
 
 #### ج) لغو رزرو اقامت (`POST /api/bookings/<id>/cancel/`)
 1. مهمان درخواست لغو رزرو شخصی خود را ارسال می‌کند.
-2. بررسی مالکیت: مهمان تنها می‌تواند رزروهای شخص خود را لغو کند (`user=request.user`)؛ در غیر این صورت خطای ۴۰۴ بازگردانده می‌شود.
-3. بررسی امکان لغو: رزرو نباید از قبل لغو شده باشد و تاریخ ورود نباید در گذشته باشد.
+2. بررسی مالکیت: با `Booking.objects.for_guest(request.user).filter(id=booking_id)` تنها رزروهای خود مهمان واکشی می‌شوند؛ در غیر این صورت خطای ۴۰۴ بازگردانده می‌شود.
+3. بررسی امکان لغو در `cancel_booking`: رزرو نباید قبلاً لغو شده باشد و تاریخ ورود نباید امروز یا در گذشته باشد (`check_in > today`).
 4. تراکنش اتمیک لغو:
-   - وضعیت رزرو به `cancelled` تغییر می‌یابد.
+   - وضعیت رزرو به `cancelled` تغییر می‌یابد و `cancelled_at` ثبت می‌شود.
    - ظرفیت اتاق فیزیکی به طور خودکار برای سایر مهمانان آزاد می‌شود.
-   - در صورت استفاده از کد تخفیف با سقف محدود، شمارنده `used_count` کد تخفیف با یک واحد کاهش اتمیک احیا می‌شود (`F('used_count') - 1`) تا مهمان دیگری بتواند از آن استفاده کند.
+   - در صورت استفاده از کد تخفیف، شمارنده `used_count` کد تخفیف با یک واحد کاهش اتمیک احیا می‌شود (`F('used_count') - 1`) تا سهمیه به چرخه برگردد.
 
 #### د) گزارش رزروها و تقویم ظرفیت برای مدیر هتل
-- مدیر هتل از طریق `/api/manager/hotels/<id>/bookings/` لیست رزروهای مهمانان را همراه با فیلتر وضعیت (`confirmed`, `cancelled`) مشاهده می‌کند.
-- از طریق `/api/manager/hotels/<id>/availability/?start_date=...&end_date=...` ماتریس روزانه ظرفیت برای هر نوع اتاق (`total_rooms`, `reserved_rooms`, `free_rooms`) محاسبه و نمایش داده می‌شود.
+- مدیر هتل از طریق `/api/manager/hotels/<id>/bookings/` لیست رزروهای مهمانان را همراه با فیلتر وضعیت (`confirmed`, `cancelled`) و بازه تاریخی (`date_from`, `date_to`) مشاهده می‌کند.
+- از طریق `/api/manager/hotels/<id>/availability/?date_from=...&date_to=...` ماتریس روزانه ظرفیت برای هر نوع اتاق (`total`, `reserved`, `free` تا سقف ۹۰ روز) محاسبه و نمایش داده می‌شود.
 
 
 ---
@@ -535,7 +527,7 @@ erDiagram
 
 | فیلد | نوع داده در جنگو | نوع داده در PostgreSQL | اختیاری؟ | مقادیر پیش‌فرض / توضیحات |
 |---|---|---|:---:|---|
-| `id` | `AutoField` | `serial PRIMARY KEY` | خیر | شناسه خودکار افزایشی |
+| `id` | `BigAutoField` | `bigint PRIMARY KEY` | خیر | شناسه کلید اصلی (`DEFAULT_AUTO_FIELD`) |
 | `username` | `CharField(150)` | `varchar(150) UNIQUE` | خیر | نام کاربری یکتا |
 | `email` | `EmailField(254)` | `varchar(254) UNIQUE` | خیر | ایمیل یکتا و اجباری جهت ارتباط و ورود |
 | `password` | `CharField(128)` | `varchar(128)` | خیر | گذرواژه هش‌شده با الگوریتم امن PBKDF2 |
@@ -610,7 +602,7 @@ erDiagram
 
 ### ۳.۵. مدل کد تخفیف (`apps.bookings.models.DiscountCode`)
 - **هدف:** کدهای پروموشن و تخفیف درصدی تعریف‌شده توسط مدیر برای یک هتل مشخص.
-- **مدیر سفارشی (`DiscountCodeManager`):** متد `valid_now(hotel, today)` برای ارزیابی تجاری وضعیت فعال بودن، بازه تاریخی و سقف مجاز استفاده.
+- **مدیر سفارشی (`DiscountCodeManager` مبتنی بر `DiscountCodeQuerySet`):** متدهای `valid_now(hotel, today)` و `get_valid(hotel, code, today)` برای ارزیابی تجاری وضعیت فعال بودن، بازه تاریخی و سقف مجاز استفاده، به همراه `for_hotel` و `owned_by`.
 
 | فیلد | نوع داده در جنگو | نوع داده در PostgreSQL | اختیاری؟ | توضیحات |
 |---|---|---|:---:|---|
@@ -665,8 +657,8 @@ erDiagram
 
 ---
 
-### ۳.۷. مدل نظرات مهمانان (`apps.reviews.models.Review` - بخش امتیازی)
-- **هدف:** ثبت ارزیابی و امتیازدهی ۱ تا ۵ ستاره مهمانان نسبت به اقامت در هتل.
+### ۳.۷. مدل نظرات مهمانان (`apps.reviews.models.Review` — تعریف‌شده در فاز ۱)
+- **هدف:** ثبت ارزیابی و امتیازدهی ۱ تا ۵ ستاره مهمانان نسبت به اقامت در هتل. (مدل و مایگریشن این اپ در فاز ۱ طراحی و ایجاد شده و طبق تصمیم `D-009` توسعه اندپوینت‌های امتیازی `P4-12` در فاز ۴ خارج از محدوده تحویل اجباری قرار گرفته است.)
 
 | فیلد | نوع داده در جنگو | نوع داده در PostgreSQL | اختیاری؟ | توضیحات |
 |---|---|---|:---:|---|
@@ -845,7 +837,7 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 - در اپلیکیشن `accounts`: کلاس `UserQuerySetTestCase` رفتار متدهای `.managers()`، `.guests()` و خطاهای اعتبارسنجی را بررسی می‌کند.
 - در اپلیکیشن `hotels`: کلاس `HotelQuerySetTestCase` و `RoomTypeQuerySetAvailabilityTests` درستی فیلترهای شهر، قیمت، زنجیره‌سازی و محاسبات همپوشانی را می‌سنجند.
 - در اپلیکیشن `bookings`: کلاس `BookingQuerySetAndDiscountManagerTests` صحت همپوشانی تاریخ‌ها، فیلترهای رزرو فعال، سقف مصرف کوپن‌ها و اسکوپ‌های دسترسی را تأیید می‌کند.
-- **نتیجه اجرای آزمون‌ها:** مجموع ۲۹۹ تست با موفقیت کامل پاس شده‌اند (`Ran 299 tests ... OK`).
+- **نتیجه اجرای آزمون‌ها:** مجموع ۳۰۲ تست بک‌اند با موفقیت کامل پاس شده‌اند (`Ran 302 tests ... OK`).
 
 
 ---
@@ -866,7 +858,7 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 بر اساس تصمیم‌های معماری پروژه (به‌ویژه تصمیم‌های `D-001` و `D-002` در سند `DECISIONS.md`)، اصول زیر در طراحی تمامی Viewها رعایت شده‌اند:
 1. **جداسازی کامل مسئولیت‌ها (Fat Models & Managers, Thin Views):** ویوها صرفاً وظیفه دریافت درخواست، اعتبارسنجی اولیه با استفاده از فرم‌های جنگو، فراخوانی متدهای تخصصی در لایه QuerySet/Manager و بازگرداندن پاسخ خروجی را بر عهده دارند و هیچ‌گونه محاسبات پیچیده تجاری در بدنه ویوها قرار نگرفته است.
 2. **اعتبارسنجی اکید داده‌های ورودی با Django Forms:** هیچ داده ورودی به صورت مستقیم و خام (Raw JSON) مورد پردازش قرار نمی‌گیرد؛ کلیه اندپوینت‌های تغییردهنده وضعیت (Write Endpoints) با استفاده از کلاس‌های `Form` یا `ModelForm` جنگو اعتبارسنجی می‌شوند.
-3. **پوشش یکنواخت پاسخ‌های وب (Standard JSON Envelope):** کلیه پاسخ‌های موفق در ساختار `{"data": ...}` با وضعیت `200` یا `201`، و کلیه پاسخ‌های خطا در ساختار `{"error": "message", "errors": {...}}` با کدهای وضعیت مناسب (`400`, `401`, `403`, `404`, `409`, `500`) ارسال می‌شوند.
+3. **پوشش یکنواخت پاسخ‌های وب (Standard JSON Envelope):** کلیه پاسخ‌های موفق در ساختار `{"data": ...}` با وضعیت `200` یا `201`، و کلیه پاسخ‌های خطا در ساختار `{"message": "...", "errors": {...}}` با کدهای وضعیت مناسب (`400`, `401`, `403`, `404`, `405`, `409`, `500`) ارسال می‌شوند.
 4. **تراکنش‌های اتمیک و کنترل همزمانی (Concurrency Control & ACID):** عملیات‌های بحرانی نظیر ثبت رزرو در بلوک `transaction.atomic()` و با قفل‌گذاری بدبینانه ردیف‌ها (`select_for_update()`) پیاده‌سازی شده‌اند تا از رزرو مازاد (Overbooking) در محیط‌های چندکاربره کاملاً پیشگیری شود.
 5. **ایزولاسیون چندمستأجری (Multi-Tenant Isolation):** دسترسی مدیران هتل به هتل‌ها، اتاق‌ها، رزروها و تخفیف‌ها به صورت قطعی از طریق فیلترهای اسکوپ‌بندی شده مدل (`owned_by(request.user)`) ایزوله شده است.
 
@@ -896,8 +888,8 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 | **۱۸** | `hotels` | `manager_hotel_detail_update_delete_view` | `/api/manager/hotels/<id>/` | `GET`, `PUT`, `DELETE` | مدیر هتل (`manager`) | `HotelForm` | `Hotel.objects.owned_by()` |
 | **۱۹** | `hotels` | `manager_room_types_list_create_view` | `/api/manager/hotels/<id>/room-types/` | `GET`, `POST` | مدیر هتل (`manager`) | `RoomTypeForm` | `RoomType.objects.owned_by()`, `Hotel.objects.owned_by()` |
 | **۲۰** | `hotels` | `manager_room_type_detail_update_delete_view` | `/api/manager/room-types/<id>/` | `GET`, `PUT`, `DELETE` | مدیر هتل (`manager`) | `RoomTypeForm` | `RoomType.objects.owned_by()` |
-| **۲۱** | `bookings` | `quote_view` | `/api/bookings/quote/` | `POST` | عمومی / مهمان | `BookingQuoteForm` | `RoomType.objects.with_availability()`, `DiscountCode.objects.get_valid()` |
-| **۲۲** | `bookings` | `discount_validate_view` | `/api/discounts/validate/` | `POST` | عمومی / مهمان | `DiscountValidateForm` | `DiscountCode.objects.get_valid()` |
+| **۲۱** | `bookings` | `quote_view` | `/api/bookings/quote/` | `POST` | مهمان (`guest`) | `BookingQuoteForm` | `RoomType.objects.with_availability()`, `DiscountCode.objects.get_valid()` |
+| **۲۲** | `bookings` | `discount_validate_view` | `/api/discounts/validate/` | `POST` | مهمان (`guest`) | `DiscountValidateForm` | `DiscountCode.objects.get_valid()` |
 | **۲۳** | `bookings` | `booking_create_view` | `/api/bookings/` | `POST` | مهمان تاییدشده (`guest`, `verified`) | `BookingQuoteForm` | `Booking.objects.active().overlapping()`, `DiscountCode.objects.get_valid()` |
 | **۲۴** | `bookings` | `my_bookings_list_view` | `/api/bookings/mine/` | `GET` | مهمان (`guest`) | - | `Booking.objects.for_guest()` |
 | **۲۵** | `bookings` | `booking_cancel_view` | `/api/bookings/<id>/cancel/` | `POST` | مهمان (`guest`) | - | `Booking.objects.for_guest()`, `Booking.objects.filter()` |
@@ -978,20 +970,20 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 
 #### ۲. `hotels_list_view`
 - **مسیر و متد:** `GET /api/hotels/`
-- **فرم اعتبارسنجی:** `SearchForm` (اعتبارسنجی تاریخ‌های ورود و خروج، تعداد مسافران، بازه قیمت و عبارت جستجو)
+- **فرم اعتبارسنجی:** `SearchForm` (اعتبارسنجی تاریخ‌های ورود و خروج، تعداد مسافران، بازه قیمت، حداقل ستاره `star_rating`، ترتیب `sort` و عبارت جستجو `q`)
 - **منیجر و کوئری بهینه:**
-  - استفاده همزمان از `Hotel.objects.active().in_city(city).with_min_price()`
-  - الحاق بهینه ظرفیت اتاق‌ها با `Prefetch("room_types", queryset=RoomType.objects.with_availability(check_in, check_out))`
-  - این ترکیب از بروز خطای **N+1 Queries** کاملاً جلوگیری کرده و کمترین قیمت و موجودی را در قالب یک فراخوانی بهینه پایگاه داده محاسبه می‌کند.
-- **کوکی سابقه:** تنظیم کوکی `last_city` با طول عمر ۳۰ روز جهت یادآوری آخرین جستجوی کاربر در مراجعات بعدی.
+  - استفاده همزمان از `Hotel.objects.active().in_city(city).with_min_price()`، فیلتر ستاره (`star_rating__gte`) و نرمال‌سازی حروف فارسی/عربی (`ي`↔`ی` و `ك`↔`ک`) روی عبارت `q`
+  - الحاق بهینه ظرفیت اتاق‌ها با `Prefetch("room_types", queryset=RoomType.objects.with_availability(check_in, check_out))` بدون prefetch اضافی `amenities`
+  - این ترکیب از بروز خطای **N+1 Queries** کاملاً جلوگیری کرده و کمترین قیمت و موجودی را در قالب دو کوئری بهینه پایگاه داده محاسبه می‌کند.
+- **کوکی سابقه:** تنظیم کوکی `last_city` با طول عمر ۳۰ روز (URL-encoded و `SameSite=Lax`) جهت یادآوری آخرین جستجوی کاربر در مراجعات بعدی.
 
 #### ۳. `recent_hotels_view`
 - **مسیر و متد:** `GET /api/hotels/recent/`
-- **منطق سشن:** خواندن لیست شناسه‌های ذخیره‌شده در `request.session["recent_hotels"]` و واکشی اطلاعات هتل‌ها با `with_min_price()`.
+- **منطق سشن:** خواندن لیست شناسه‌های ذخیره‌شده در `request.session["recent_hotel_ids"]` و واکشی اطلاعات هتل‌ها با `with_min_price()` به ترتیب آخرین بازدید.
 
 #### ۴. `hotel_detail_view`
 - **مسیر و متد:** `GET /api/hotels/<hotel_id>/`
-- **عملکرد:** واکشی مشخصات کامل هتل، تمامی انواع اتاق‌ها و امکانات رفاهی؛ الحاق شناسه هتل به سشن `recent_hotels` با حفظ ترتیب مراجعات اخیر و حداکثر سقف ۵ هتل.
+- **عملکرد:** واکشی مشخصات کامل هتل، تمامی انواع اتاق‌ها و امکانات رفاهی؛ الحاق شناسه هتل به سشن `recent_hotel_ids` با حفظ ترتیب مراجعات اخیر و حداکثر سقف ۱۰ هتل.
 
 #### ۵. `hotel_rooms_view`
 - **مسیر و متد:** `GET /api/hotels/<hotel_id>/rooms/`
@@ -1004,9 +996,9 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 - **عملکرد:** بازگرداندن کاتالوگ جامع امکانات رفاهی هتل (وای‌فای، استخر، صبحانه، پارکینگ، باشگاه و...) جهت انتساب در فرم‌های تعریف اتاق توسط مدیر.
 
 #### ۷. اندپوینت‌های پنل مدیریت هتل (`manager_hotels_list_create_view`, `manager_hotel_detail_update_delete_view`)
-- **مسیرها:** `GET, POST /api/manager/hotels/` و `GET, PUT, DELETE /api/manager/hotels/<hotel_id>/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.MANAGER)`
-- **فرم اعتبارسنجی:** `HotelForm` (اعتبارسنجی نام، شهر، آدرس، مختصات جغرافیایی و امتیاز ستاره)
+- **مسیرها:** `GET, POST /api/manager/hotels/` و `GET, PUT, PATCH, DELETE /api/manager/hotels/<hotel_id>/`
+- **دکوراتورها:** `@role_required("manager")` و `@verified_required(methods=["POST"])` روی مسیر لیست/ایجاد؛ و `@role_required("manager")` روی جزئیات/ویرایش/حذف
+- **فرم اعتبارسنجی:** `HotelForm` (اعتبارسنجی نام، شهر، آدرس، توضیحات، مختصات جغرافیایی، تصویر و امتیاز ستاره)
 - **منیجر و ایزولاسیون:** `Hotel.objects.owned_by(request.user)`. هر مدیر صرفاً قادر به مشاهده، ویرایش یا حذف هتل‌های تحت مالکیت خود می‌باشد. درخواست دسترسی به هتل سایر مدیران با خطای `404 Not Found` پاسخ داده می‌شود تا هویت داده‌ها نشت نکند.
 
 #### ۸. اندپوینت‌های مدیریت انواع اتاق (`manager_room_types_list_create_view`, `manager_room_type_detail_update_delete_view`)
@@ -1020,55 +1012,59 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 
 #### ۱. `quote_view`
 - **مسیر و متد:** `POST /api/bookings/quote/`
+- **دکوراتور:** `@role_required("guest")`
 - **فرم اعتبارسنجی:** `BookingQuoteForm` (بررسی ترتیب تاریخی `check_in < check_out`، معتبر بودن نوع اتاق و ظرفیت نفرات)
 - **سرویس و منیجر:** فراخوانی `services.calculate_booking_quote`، استعلام ظرفیت آزاد از `RoomType.objects.with_availability` و اعتبارسنجی کوپن از `DiscountCode.objects.get_valid(hotel, code)`.
-- **خروجی:** بازگرداندن پیش‌فاکتور شامل تعداد شب‌ها، قیمت پایه، مبلغ و درصد تخفیف اعمال‌شده، و قیمت نهایی قابل پرداخت.
+- **خروجی:** بازگرداندن پیش‌فاکتور شامل تعداد شب‌ها، قیمت پایه، مبلغ تخفیف اعمال‌شده، قیمت نهایی قابل پرداخت و `available`.
 
 #### ۲. `discount_validate_view`
 - **مسیر و متد:** `POST /api/discounts/validate/`
+- **دکوراتور:** `@role_required("guest")`
 - **فرم اعتبارسنجی:** `DiscountValidateForm`
-- **منیجر:** `DiscountCode.objects.get_valid(hotel, code)`
-- **عملکرد:** بررسی آنی فعال بودن کد تخفیف در رویداد خروج فوکوس (onBlur) اینپوت در فرانت‌اند با متد AJAX.
+- **منیجر:** `DiscountCode.objects.get_valid(hotel, code)` (در لایه `validate_discount_code`)
+- **عملکرد:** بررسی آنی فعال بودن کد تخفیف پیش از ثبت رزرو.
 
 #### ۳. `booking_create_view` (هسته تراکنشی سامانه)
 - **مسیر و متد:** `POST /api/bookings/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.GUEST)`, `@verified_required`
+- **دکوراتورها:** `@role_required("guest")`, `@verified_required`
 - **فرم اعتبارسنجی:** `BookingQuoteForm`
 - **کنترل همزمانی و تراکنش (ACID & Concurrency):**
-  - اجرای سراسری در بلوک `with transaction.atomic():`
+  - اجرای سراسری در بلوک `with transaction.atomic():` درون تابع `create_booking`
   - اعمال قفل بدبینانه روی ردیف نوع اتاق: `RoomType.objects.select_for_update().get(id=...)`
-  - استعلام همپوشانی رزروهای قطعی با متد منیجر: `Booking.objects.active().filter(room_type=room_type).overlapping(check_in, check_out)`
+  - استعلام همپوشانی رزروهای قطعی با متد منیجر: `Booking.objects.active().filter(room_type=room_type).overlapping(check_in, check_out)` (از طریق `RoomType.objects.with_availability`)
   - محاسبه موجودی باقی‌مانده؛ در صورت ناکافی بودن ظرفیت، لغو تراکنش و بازگرداندن خطای `409 Conflict`.
   - در صورت وجود کد تخفیف: قفل‌گذاری روی سطر تخفیف با `select_for_update()`، تایید عدم اتمام سقف مجاز و افزایش اتمیک `used_count` با `F("used_count") + 1`.
-  - ارسال ایمیل تاییدیه رزرو در رویداد `transaction.on_commit` جهت اطمینان از پایدار شدن رزرو در پایگاه داده قبل از ارسال ایمیل.
+  - ثبت رزرو با اسنپ‌شات قیمت (`price_per_night_snapshot`) و بازگرداندن پاسخ `201 Created`.
 
 #### ۴. `my_bookings_list_view`
 - **مسیر و متد:** `GET /api/bookings/mine/`
-- **دکوراتور:** `@login_required_json`, `@role_required(Role.GUEST)`
-- **منیجر:** `Booking.objects.for_guest(request.user).select_related("room_type__hotel")`
-- **عملکرد:** فهرست‌سازی تاریخچه رزروهای مسافر با جزئیات کامل هتل و اتاق.
+- **دکوراتور:** `@role_required("guest")`, `@require_GET`
+- **منیجر:** `Booking.objects.for_guest(request.user).select_related("guest", "room_type", "room_type__hotel", "discount_code")`
+- **عملکرد:** فهرست‌سازی تاریخچه رزروهای مسافر با جزئیات کامل هتل و اتاق در ۳ کوئری ثابت (بدون مشکل N+1).
 
 #### ۵. `booking_cancel_view`
 - **مسیر و متد:** `POST /api/bookings/<booking_id>/cancel/`
-- **دکوراتور:** `@login_required_json`, `@role_required(Role.GUEST)`
+- **دکوراتور:** `@role_required("guest")`, `@require_POST`
 - **منیجر و تراکنش:**
-  - واکشی رزرو با `Booking.objects.for_guest(request.user).filter(id=booking_id).first()`
-  - در صورت لغو: اجرای اتمیک تغییر وضعیت به `status = Booking.Status.CANCELLED` و کسر خودکار `used_count` کد تخفیف در صورت استفاده با شرط `F("used_count") - 1`.
+  - واکشی رزرو با `Booking.objects.for_guest(request.user).filter(id=booking_id)...first()` (بازگرداندن ۴۰۴ در صورت عدم مالکیت)
+  - در صورت لغو درون `cancel_booking`: تغییر اتمیک وضعیت به `Booking.Status.CANCELLED`، ثبت `cancelled_at` و کسر خودکار `used_count` کد تخفیف با `F("used_count") - 1`.
 
 #### ۶. اندپوینت‌های مدیریت کدهای تخفیف (`manager_discounts_list_create_view`, `manager_discount_detail_update_delete_view`)
 - **مسیرها:** `/api/manager/hotels/<hotel_id>/discounts/` و `/api/manager/discounts/<discount_id>/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.MANAGER)`
+- **دکوراتور:** `@role_required("manager")`
 - **فرم اعتبارسنجی:** `DiscountCodeForm` (اعتبارسنجی کد، درصد تخفیف ۱ تا ۱۰۰، بازه تاریخی، سقف استفاده)
-- **منیجر:** `DiscountCode.objects.for_hotel(hotel).owned_by(request.user)`.
+- **منیجر:** `DiscountCode.objects.for_hotel(hotel)` و `DiscountCode.objects.owned_by(request.user)`.
 
 #### ۷. `manager_hotel_bookings_list_view`
 - **مسیر و متد:** `GET /api/manager/hotels/<hotel_id>/bookings/`
-- **فرم فیلتر:** `ManagerBookingFilterForm` (فیلتر بر اساس وضعیت `status` و بازه تاریخی)
-- **منیجر:** `Booking.objects.for_hotel(hotel).select_related("room_type", "guest", "discount_code")`.
+- **دکوراتور:** `@require_GET`, `@role_required("manager")`
+- **فرم فیلتر:** `ManagerBookingFilterForm` (فیلتر بر اساس وضعیت `status` و بازه تاریخی `date_from` و `date_to`)
+- **منیجر:** `Booking.objects.for_hotel(hotel).select_related("guest", "room_type", "room_type__hotel", "discount_code")` در ۴ کوئری ثابت.
 
 #### ۸. `manager_hotel_availability_view`
 - **مسیر و متد:** `GET /api/manager/hotels/<hotel_id>/availability/`
-- **فرم فیلتر:** `ManagerAvailabilityFilterForm` (دریافت بازه تاریخی `date_from` و `date_to`)
+- **دکوراتور:** `@require_GET`, `@role_required("manager")`
+- **فرم فیلتر:** `ManagerAvailabilityFilterForm` (دریافت بازه تاریخی `date_from` و `date_to` تا سقف ۹۰ روز)
 - **منیجر و منطق ماتریسی:**
   - استعلام انواع اتاق‌های هتل با `RoomType.objects.for_hotel(hotel)`
   - استعلام تمامی رزروهای فعال بازه مدنظر با `Booking.objects.active().for_hotel(hotel).overlapping(date_from, date_to)`
@@ -1079,7 +1075,7 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 ## ۴. جمع‌بندی معیارهای طراحی لایه Views
 
 1. **انطباق ۱۰۰ درصدی با اهداف درس وب:** هیچ چارچوب جادویی و آماده‌ای در لایه وب استفاده نشده و تمامی سازوکارهای اهراز هویت بر پایه سشن، اعتبارسنجی فرم‌ها، کوکی‌ها و پاسخ‌های JSON با کدهای خالص پایتون و جنگو توسعه یافته‌اند.
-2. **پوشش تست کامل:** تمامی ۲۹ View فوق در قالب ۲۷۸ تست واحد و یکپارچه در فایل‌های `tests.py` و `test_integration_flows.py` تحت پوشش آزمون‌های اتوماتیک قرار دارند.
+2. **پوشش تست کامل:** تمامی ۲۹ View فوق در قالب ۳۰۲ تست واحد و یکپارچه بک‌اند در فایل‌های `tests.py` و `test_integration_flows.py` (به همراه ۱۴ تست اسموک فرانت‌اند) تحت پوشش آزمون‌های اتوماتیک قرار دارند.
 3. **لاگ‌گذاری حسابرسی امنیتی (Security Auditing):** در کلیه نقاط حساس احراز هویت و دستکاری داده‌ها، لاگرهای اختصاصی `apps.security` و `apps.<app_name>` وقایع مهم را ثبت می‌کنند.
 
 
@@ -1102,20 +1098,19 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 
 ```
           / \
-         /   \       Frontend Smoke Tests (14 تست)
+         /   \       Frontend Smoke Tests (14 تست Node.js)
         / E2E \      API Integration Flows (6 سناریوی جامع E2E)
        /-------\     
-      / Service \    Business Logic, Concurrency & Constraints (88 تست)
-     / & Manager \   Custom Managers & QuerySets (accounts, hotels, bookings)
+      / App &   \    Core (46), Accounts (60), Hotels (90),
+     / Business  \   Bookings (90), Reviews (10) — مجموع ۳۰۲ تست جنگو
     /-------------\  
-   /     Unit      \ Model, Forms, Token Signing & Utilities (184 تست)
-  /-----------------\
 ```
 
 ### آمار تفکیکی تست‌های سامانه
-- **تست‌های بک‌اند جنگو:** ۲۹۹ تست واحد، یکپارچه‌سازی و اعتبارسنجی کسب‌وکار (Ran 299 tests — OK)
-- **تست‌های فرانت‌اند:** ۱۴ تست Smoke نرمال‌سازی کلاینت شبکه (Ran 14 tests — Pass)
-- **مجموع تست‌های اتوماتیک در CI:** ۳۱۳ تست با نرخ موفقیت ۱۰۰٪
+- **تست‌های بک‌اند جنگو:** ۳۰۲ تست واحد، یکپارچه‌سازی و اعتبارسنجی کسب‌وکار (`Ran 302 tests — OK`) با پوشش کلی **۹۷٪** (`coverage report` — ۵۲۱۱ خط دستور، ۱۶۶ خط پوشش‌داده‌نشده)
+  - `apps.core.tests`: ۴۶ تست · `apps.accounts.tests`: ۶۰ تست · `apps.hotels.tests`: ۹۰ تست · `apps.bookings.tests`: ۹۰ تست · `apps.bookings.test_integration_flows`: ۶ تست · `apps.reviews.tests`: ۱۰ تست
+- **تست‌های فرانت‌اند:** ۱۴ تست Smoke نرمال‌سازی کلاینت شبکه (`Ran 14 tests — Pass`)
+- **مجموع تست‌های اتوماتیک در CI:** ۳۱۶ تست با نرخ موفقیت ۱۰۰٪
 
 ---
 
@@ -1173,20 +1168,12 @@ discount = DiscountCode.objects.get_valid(hotel=hotel, code=code)
 
 این آزمون‌ها تضمین می‌کنند که مرزهای امنیتی سامانه تحت هیچ شرایطی نقض نخواهند شد:
 
-1. **ایزولاسیون چندمستأجری مدیران (Multi-Tenant Isolation):**
-   - اگر مدیر B تلاش کند هتل، انواع اتاق یا کدهای تخفیف مدیر A را مشاهده یا ویرایش کند، پاسخ `404 Not Found` دریافت می‌کند تا از وجود هویت داده‌ها (Data Leakage) مطلع نشود.
-   - مدیر B به تقویم موجودی یا لیست رزروهای هتل مدیر A دسترسی ندارد (`404 Not Found`).
-2. **مرزبندی نقشی (Role Boundaries):**
-   - کاربران با نقش مهمان (`guest`) در صورت تلاش برای فراخوانی اندپوینت‌های مدیریت هتل خطای `403 Forbidden` دریافت می‌کنند.
-   - کاربران با نقش مدیر (`manager`) مجاز به ثبت رزرو اقامتی نیستند و درخواست رزرو آن‌ها با `403 Forbidden` رد می‌شود.
-3. **الزام تایید ایمیل (Verified Email Requirement):**
-   - مهمانانی که ایمیل خود را تایید نکرده باشند (`email_verified=False`) امکان رزرو ندارند و خطای `403 Forbidden` با پیام راهنمای تایید ایمیل دریافت می‌کنند.
-4. **کنترل همزمانی و اتمام ظرفیت (Capacity Conflict):**
-   - در صورت تکمیل ظرفیت اتاق برای بازه تاریخی درخواستی، سامانه خطای `409 Conflict` با پیام واضح عدم موجودی صادر می‌کند.
-5. **جلوگیری از لغو غیرمجاز (IDOR Defense):**
-   - هر مهمان فقط مجاز به لغو رزروهای خود است. تلاش مسافر دیگر برای لغو رزرو غریبه با پاسخ `404 Not Found` مسدود می‌شود.
-6. **اعتبارسنجی گاه‌نگاری تاریخ‌ها (Date Validation):**
-   - تاریخ ورود در گذشته یا تاریخ خروج قبل/مساوی با تاریخ ورود، با خطای `400 Bad Request` متوقف می‌شود.
+- **۱. ایزولاسیون چندمستأجری مدیران (Multi-Tenant Isolation):** اگر مدیر B تلاش کند هتل، انواع اتاق، کدهای تخفیف، تقویم موجودی یا لیست رزروهای مدیر A را مشاهده یا ویرایش کند، پاسخ `404 Not Found` دریافت می‌کند تا از وجود هویت داده‌ها (Data Leakage) مطلع نشود.
+- **۲. مرزبندی نقشی (Role Boundaries):** کاربران با نقش مهمان (`guest`) در صورت تلاش برای فراخوانی اندپوینت‌های مدیریت هتل خطای `403 Forbidden` دریافت می‌کنند و کاربران با نقش مدیر (`manager`) مجاز به ثبت رزرو اقامتی نیستند (`403 Forbidden`).
+- **۳. الزام تایید ایمیل (Verified Email Requirement):** مهمانانی که ایمیل خود را تایید نکرده باشند (`email_verified=False`) امکان رزرو ندارند و خطای `403 Forbidden` با پیام راهنمای تایید ایمیل دریافت می‌کنند.
+- **۴. کنترل همزمانی و اتمام ظرفیت (Capacity Conflict):** در صورت تکمیل ظرفیت اتاق برای بازه تاریخی درخواستی، سامانه خطای `409 Conflict` با پیام واضح عدم موجودی صادر می‌کند.
+- **۵. جلوگیری از لغو غیرمجاز (IDOR Defense):** هر مهمان فقط مجاز به لغو رزروهای خود است و تلاش مسافر دیگر برای لغو رزرو غریبه با پاسخ `404 Not Found` مسدود می‌شود.
+- **۶. اعتبارسنجی گاه‌نگاری تاریخ‌ها (Date Validation):** تاریخ ورود در گذشته یا تاریخ خروج قبل/مساوی با تاریخ ورود، با خطای `400 Bad Request` متوقف می‌شود.
 
 ---
 
@@ -1243,7 +1230,7 @@ pip install -r requirements.txt
 # ۵. اعمال مایگریشن‌های پایگاه داده PostgreSQL
 python manage.py migrate
 
-# ۶. بارگذاری داده‌های اولیه و دمو (Seed Data)
+# ۶. بارگذاری داده‌های اولیه و دمو (Seed Data: ۱۸ هتل در ۸ شهر)
 python manage.py seed_demo
 
 # ۷. بررسی سلامت پیکربندی جنگو
@@ -1253,15 +1240,12 @@ python manage.py check
 python manage.py runserver
 ```
 
-> **کاربران پیش‌فرض جهت دمو و تست:**
-> - **مدیر هتل (Hotel Manager):**
->   - نام کاربری: `manager1`
->   - گذرواژه: `Pass1234!`
->   - نقش: `manager` (مالک هتل‌های اصفهان و تهران با دسترسی کامل به پنل مدیریت)
-> - **مهمان / مسافر (Guest):**
->   - نام کاربری: `guest1`
->   - گذرواژه: `Pass1234!`
->   - نقش: `guest` (ایمیل تاییدشده، دارای سابقه رزرو)
+> **کاربران پیش‌فرض جهت دمو و تست (`seed_demo`):**
+> - **مدیران هتل (Hotel Managers):**
+>   - `manager1` / گذرواژه: `Manager123!` (مالک ۹ هتل در تهران، اصفهان، مشهد و تبریز)
+>   - `manager2` / گذرواژه: `Manager123!` (مالک ۹ هتل در شیراز، یزد، کیش و رامسر)
+> - **مهمانان / مسافران (Guests):**
+>   - `guest1` تا `guest5` / گذرواژه: `Guest123!` (ایمیل تاییدشده، دارای سابقه رزروهای گذشته، جاری، آینده و لغوشده)
 
 ---
 
@@ -1304,11 +1288,11 @@ python manage.py runserver
 ```bash
 cd backend
 
-# اجرای کل پایگاه آزمون‌های پروژه (۲۹۹ تست)
-python manage.py test --keepdb
+# اجرای کل پایگاه آزمون‌های پروژه (۳۰۲ تست)
+python manage.py test
 
 # اجرای اختصاصی تست‌های یکپارچه انتها به انتها (P4-05)
-python manage.py test apps.bookings.test_integration_flows --keepdb
+python manage.py test apps.bookings.test_integration_flows
 
 # اجرای آزمون‌ها همراه با سنجش درصد پوشش کد (Coverage)
 coverage run manage.py test

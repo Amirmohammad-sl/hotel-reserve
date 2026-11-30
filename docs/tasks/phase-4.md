@@ -112,4 +112,4 @@
   - [x] Fresh clone + README commands work on both laptops; both pass the viva-drill with ≥ 80%.
 
 ## Exit checklist (Phase 4)
-- [x] Email verification · tests green (313 passed) · optimisation (SQL N+1 & bundle lazy loading) · report (FINAL_REPORT.md & FINAL_REPORT.html) · final backup (hotel_db_final.sql & phase4) · tag `final`.
+- [x] Email verification · tests green (316 passed: 302 Django + 14 Node, 97% coverage) · optimisation (SQL N+1 & bundle lazy loading + local hotel assets + Shamsi date picker) · report (`FINAL_REPORT.md`, `FINAL_REPORT.html`, `FINAL_REPORT.pdf`) · final backup (`hotel_db_final.sql` & `hotel_db_phase4.sql`) · tag `final`.
