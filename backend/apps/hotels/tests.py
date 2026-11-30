@@ -37,6 +37,7 @@ class HotelModelsTestCase(TestCase):
             email="manager@hotel.com",
             password="securepassword123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.wifi = Amenity.objects.create(name="WiFi", description="High-speed internet")
         self.pool = Amenity.objects.create(name="Swimming Pool", description="Indoor heated pool")
@@ -249,6 +250,7 @@ class RoomAvailabilityCalculationTestCase(TestCase):
             email="mgr_avail@hotel.com",
             password="pass",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.guest = User.objects.create_user(
             username="guest_avail",
@@ -335,6 +337,7 @@ class PublicHotelViewsTestCase(TestCase):
             email="owner@hotel.com",
             password="pass",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.guest = User.objects.create_user(
             username="traveler",
@@ -449,6 +452,56 @@ class PublicHotelViewsTestCase(TestCase):
         data = res.json().get("data")
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]["id"], self.hotel1.id)
+
+    def test_hotels_list_filter_by_star_rating(self):
+        """Filter hotels by star_rating (gte)."""
+        url = reverse("hotels:hotels_list")
+        res5 = self.client.get(url, {"star_rating": 5})
+        self.assertEqual(res5.status_code, 200)
+        ids5 = [h["id"] for h in res5.json()["data"]]
+        self.assertIn(self.hotel1.id, ids5)
+        self.assertNotIn(self.hotel2.id, ids5)
+
+        res4 = self.client.get(url, {"star_rating": 4})
+        self.assertEqual(res4.status_code, 200)
+        ids4 = [h["id"] for h in res4.json()["data"]]
+        self.assertIn(self.hotel1.id, ids4)
+        self.assertIn(self.hotel2.id, ids4)
+
+    def test_hotels_list_sorting_price_and_stars(self):
+        """Sort hotels by price ascending, descending, and stars descending."""
+        url = reverse("hotels:hotels_list")
+        # price_asc: hotel1 (1M) before hotel2 (3.5M)
+        res_asc = self.client.get(url, {"sort": "price_asc"})
+        self.assertEqual(res_asc.status_code, 200)
+        data_asc = res_asc.json()["data"]
+        self.assertEqual(data_asc[0]["id"], self.hotel1.id)
+        self.assertEqual(data_asc[1]["id"], self.hotel2.id)
+
+        # price_desc: hotel2 (3.5M) before hotel1 (1M)
+        res_desc = self.client.get(url, {"sort": "price_desc"})
+        self.assertEqual(res_desc.status_code, 200)
+        data_desc = res_desc.json()["data"]
+        self.assertEqual(data_desc[0]["id"], self.hotel2.id)
+        self.assertEqual(data_desc[1]["id"], self.hotel1.id)
+
+    def test_hotels_list_persian_arabic_query_normalization(self):
+        """Typing Arabic yeh or kaf matches Persian text in hotel search."""
+        persian_hotel = Hotel.objects.create(
+            owner=self.manager,
+            name="هتل پارسیان آزادی",
+            city="تهران",
+            address="خیابان چمران",
+            description="هتل پنج ستاره",
+            star_rating=5,
+            is_active=True,
+        )
+        url = reverse("hotels:hotels_list")
+        # Search with Arabic kaf and yeh: "پارسيان"
+        res = self.client.get(url, {"q": "پارسيان"})
+        self.assertEqual(res.status_code, 200)
+        ids = [h["id"] for h in res.json()["data"]]
+        self.assertIn(persian_hotel.id, ids)
 
     def test_hotels_list_with_dates_excludes_fully_booked_hotels(self):
         """DoD requirement: searching with dates excludes hotels with no room type available."""
@@ -586,6 +639,7 @@ class HotelFormsTestCase(TestCase):
             email="form_manager@hotel.com",
             password="securepassword123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.hotel = Hotel.objects.create(
             owner=self.manager,
@@ -749,12 +803,14 @@ class ManagerHotelsViewsTestCase(TestCase):
             email="manager_a@hotel.com",
             password="securepassword123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.manager_b = User.objects.create_user(
             username="manager_b",
             email="manager_b@hotel.com",
             password="securepassword123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.guest = User.objects.create_user(
             username="guest_user",
@@ -1099,6 +1155,7 @@ class RecentHotelsAndCookiesTestCase(TestCase):
             email="owner_p307@hotel.com",
             password="pass",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.hotel1 = Hotel.objects.create(
             owner=self.manager,
@@ -1221,6 +1278,7 @@ class RoomTypeQuerySetAvailabilityTests(TestCase):
             email="p3_hotel_mgr@test.com",
             password="passWORD123!",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.guest = User.objects.create_user(
             username="p3_hotel_guest",
@@ -1391,6 +1449,7 @@ class RoomTypeQuerySetAvailabilityTests(TestCase):
             email="p3_other_hotel_mgr@test.com",
             password="passWORD123!",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         other_hotel = Hotel.objects.create(
             owner=other_mgr,
@@ -1434,12 +1493,14 @@ class HotelQuerySetTestCase(TestCase):
             email="m_qs1@example.com",
             password="password123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.manager2 = User.objects.create_user(
             username="manager_qs_2",
             email="m_qs2@example.com",
             password="password123",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
 
         self.hotel1 = Hotel.objects.create(
@@ -1560,6 +1621,7 @@ class GuestViewsManagerRefactorTests(TestCase):
             email="p304_mgr@example.com",
             password="passWORD123!",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.guest = User.objects.create_user(
             username="p304_guest",
@@ -1667,12 +1729,14 @@ class HotelLoggingCoverageTests(TestCase):
             email="hotel_log_mgr@example.com",
             password="StrongPassword123!",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.other_manager = User.objects.create_user(
             username="other_mgr",
             email="other_mgr@example.com",
             password="StrongPassword123!",
             role=User.Role.MANAGER,
+            email_verified=True,
         )
         self.hotel = Hotel.objects.create(
             name="Log Test Hotel",
@@ -1767,3 +1831,290 @@ class HotelLoggingCoverageTests(TestCase):
             res = self.client.get(reverse("hotels:hotel_detail", kwargs={"hotel_id": 999999}))
             self.assertEqual(res.status_code, 404)
             self.assertTrue(any("Hotel not found: hotel_id=999999" in m for m in cm.output))
+
+
+class HotelQueryAndTemplateOptimizationTests(TestCase):
+    """
+    Performance and template caching tests (P4-06).
+    Verifies O(1) queries on hotel search and template deduplication/caching.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.manager = User.objects.create_user(
+            username="hotel_perf_mgr",
+            email="hotel_perf@example.com",
+            password="password123",
+            role="manager",
+            email_verified=True,
+        )
+
+    def test_hotels_list_query_count_is_constant(self):
+        """
+        Verify hotels_list_view executes O(1) queries regardless of number of hotels.
+        Before optimization: redundant prefetch of amenities added 1 extra query.
+        After optimization: exactly 2 queries total (1 hotels with min_price + 1 room types).
+        """
+        # Create 1 hotel with room types
+        h1 = Hotel.objects.create(
+            name="Perf City Hotel 1",
+            city="Qom",
+            address="Street 1",
+            owner=self.manager,
+        )
+        RoomType.objects.create(
+            hotel=h1,
+            title="Standard Room",
+            capacity=2,
+            price_per_night=800000,
+            quantity=5,
+        )
+
+        url = reverse("hotels:hotels_list") + "?city=Qom"
+
+        with self.assertNumQueries(2):
+            res1 = self.client.get(url)
+            self.assertEqual(res1.status_code, 200)
+            self.assertEqual(len(res1.json()["data"]), 1)
+
+        # Create 4 more hotels with room types in the same city (total 5 hotels)
+        for i in range(2, 6):
+            hi = Hotel.objects.create(
+                name=f"Perf City Hotel {i}",
+                city="Qom",
+                address=f"Street {i}",
+                owner=self.manager,
+            )
+            RoomType.objects.create(
+                hotel=hi,
+                title=f"Room Type {i}",
+                capacity=2,
+                price_per_night=800000 + i * 50000,
+                quantity=5,
+            )
+
+        # Query count MUST STILL be exactly 2 queries for 5 hotels
+        with self.assertNumQueries(2):
+            res5 = self.client.get(url)
+            self.assertEqual(res5.status_code, 200)
+            self.assertEqual(len(res5.json()["data"]), 5)
+
+    def test_email_template_inheritance_and_deduplication(self):
+        """
+        Verify that child email templates inherit from base.html and base.txt,
+        demonstrating template deduplication (P4-06).
+        """
+        from django.template.loader import render_to_string
+
+        context = {
+            "recipient_name": "سارا احمدی",
+            "message_body": "رزرو شما تایید شد.",
+            "action_url": "https://example.com/reservation/100",
+            "action_text": "مشاهده جزییات",
+        }
+
+        # HTML template extends emails/base.html
+        html = render_to_string("emails/sample_notification.html", context)
+        self.assertIn("سارا احمدی", html)
+        self.assertIn("سامانه رزرواسیون هتل", html)
+        self.assertIn("dir=\"rtl\"", html)
+        self.assertIn("مشاهده جزییات", html)
+
+        # TXT template extends emails/base.txt
+        txt = render_to_string("emails/sample_notification.txt", context)
+        self.assertIn("سارا احمدی", txt)
+        self.assertIn("سامانه رزرواسیون هتل", txt)
+        self.assertIn("https://example.com/reservation/100", txt)
+
+    def test_cached_template_loader_configured_in_production(self):
+        """
+        Verify that when DEBUG=False, Django uses django.template.loaders.cached.Loader.
+        """
+        from django.conf import settings
+        from django.template.loader import get_template
+
+        # Test with settings check
+        templates_setting = settings.TEMPLATES[0]
+        # Check that when DEBUG is False in config/settings.py, cached loader is specified
+        import config.settings as app_settings
+        # Simulate non-debug configuration logic
+        if not app_settings.DEBUG:
+            self.assertFalse(templates_setting.get("APP_DIRS"))
+            self.assertTrue(any(
+                loader[0] == "django.template.loaders.cached.Loader"
+                for loader in templates_setting.get("OPTIONS", {}).get("loaders", [])
+            ))
+
+        # Ensure index.html and base.html can be loaded without error
+        tmpl_index = get_template("index.html")
+        self.assertIsNotNone(tmpl_index)
+        tmpl_email = get_template("emails/base.html")
+        self.assertIsNotNone(tmpl_email)
+
+
+
+class HotelOwnershipAndRoleRestrictionsDoDTests(TestCase):
+    """
+    Deliverable DoD tests: ownership isolation (404), role restrictions (403),
+    and unauthenticated access guards (401) on manager hotel resources (P4-03).
+    """
+
+    def setUp(self):
+        self.manager_a = User.objects.create_user(
+            username="dod_manager_a",
+            email="manager_a@example.com",
+            password="StrongPassword123!",
+            role=User.Role.MANAGER,
+            email_verified=True,
+        )
+        self.manager_b = User.objects.create_user(
+            username="dod_manager_b",
+            email="manager_b@example.com",
+            password="StrongPassword123!",
+            role=User.Role.MANAGER,
+            email_verified=True,
+        )
+        self.guest = User.objects.create_user(
+            username="dod_guest_user",
+            email="guest_user@example.com",
+            password="StrongPassword123!",
+            role=User.Role.GUEST,
+            email_verified=True,
+        )
+
+        self.hotel_a = Hotel.objects.create(
+            owner=self.manager_a,
+            name="Manager A Hotel",
+            city="تهران",
+            address="خیابان آزادی",
+            star_rating=4,
+        )
+        self.room_a = RoomType.objects.create(
+            hotel=self.hotel_a,
+            title="اتاق یک تخته A",
+            capacity=1,
+            price_per_night=1000000,
+            quantity=5,
+        )
+
+        self.hotel_b = Hotel.objects.create(
+            owner=self.manager_b,
+            name="Manager B Hotel",
+            city="اصفهان",
+            address="چهارباغ عباسی",
+            star_rating=5,
+        )
+        self.room_b = RoomType.objects.create(
+            hotel=self.hotel_b,
+            title="سوییت رویال B",
+            capacity=2,
+            price_per_night=2500000,
+            quantity=3,
+        )
+
+    def test_manager_a_cannot_read_manager_b_hotel_detail_returns_404(self):
+        self.client.force_login(self.manager_a)
+        url = reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_b.id})
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(res.json()["message"], "Hotel not found.")
+
+    def test_manager_a_cannot_update_manager_b_hotel_returns_404(self):
+        self.client.force_login(self.manager_a)
+        url = reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_b.id})
+        res = self.client.put(
+            url,
+            data=json.dumps({"name": "Malicious Renamed Hotel"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 404)
+        self.hotel_b.refresh_from_db()
+        self.assertEqual(self.hotel_b.name, "Manager B Hotel")
+
+    def test_manager_a_cannot_delete_manager_b_hotel_returns_404(self):
+        self.client.force_login(self.manager_a)
+        url = reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_b.id})
+        res = self.client.delete(url)
+        self.assertEqual(res.status_code, 404)
+        self.assertTrue(Hotel.objects.filter(id=self.hotel_b.id).exists())
+
+    def test_manager_a_cannot_list_or_create_room_types_on_manager_b_hotel_returns_404(self):
+        self.client.force_login(self.manager_a)
+        url = reverse("hotels:manager_room_types_list_create", kwargs={"hotel_id": self.hotel_b.id})
+
+        # List attempt
+        res_get = self.client.get(url)
+        self.assertEqual(res_get.status_code, 404)
+
+        # Create attempt
+        payload = {
+            "title": "Hacked Room",
+            "capacity": 2,
+            "price_per_night": 500000,
+            "quantity": 1,
+        }
+        res_post = self.client.post(url, data=json.dumps(payload), content_type="application/json")
+        self.assertEqual(res_post.status_code, 404)
+        self.assertFalse(RoomType.objects.filter(title="Hacked Room").exists())
+
+    def test_manager_a_cannot_read_update_or_delete_manager_b_room_type_returns_404(self):
+        self.client.force_login(self.manager_a)
+        url = reverse("hotels:manager_room_type_detail", kwargs={"room_type_id": self.room_b.id})
+
+        # Read attempt
+        res_get = self.client.get(url)
+        self.assertEqual(res_get.status_code, 404)
+
+        # Update attempt
+        res_put = self.client.put(
+            url,
+            data=json.dumps({"title": "Altered Room Title"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_put.status_code, 404)
+        self.room_b.refresh_from_db()
+        self.assertEqual(self.room_b.title, "سوییت رویال B")
+
+        # Delete attempt
+        res_delete = self.client.delete(url)
+        self.assertEqual(res_delete.status_code, 404)
+        self.assertTrue(RoomType.objects.filter(id=self.room_b.id).exists())
+
+    def test_guest_forbidden_from_manager_hotel_endpoints_returns_403(self):
+        self.client.force_login(self.guest)
+        endpoints = [
+            ("GET", reverse("hotels:manager_hotels_list_create")),
+            ("POST", reverse("hotels:manager_hotels_list_create")),
+            ("GET", reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_a.id})),
+            ("PUT", reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_a.id})),
+            ("DELETE", reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_a.id})),
+            ("GET", reverse("hotels:manager_room_types_list_create", kwargs={"hotel_id": self.hotel_a.id})),
+            ("GET", reverse("hotels:manager_room_type_detail", kwargs={"room_type_id": self.room_a.id})),
+        ]
+        for method, url in endpoints:
+            if method == "GET":
+                res = self.client.get(url)
+            elif method == "POST":
+                res = self.client.post(url, data=json.dumps({}), content_type="application/json")
+            elif method == "PUT":
+                res = self.client.put(url, data=json.dumps({}), content_type="application/json")
+            elif method == "DELETE":
+                res = self.client.delete(url)
+            self.assertEqual(res.status_code, 403, f"Expected 403 for Guest on {method} {url}")
+            self.assertEqual(res.json()["message"], "Permission denied.")
+
+    def test_unauthenticated_request_to_manager_endpoints_returns_401(self):
+        endpoints = [
+            ("GET", reverse("hotels:manager_hotels_list_create")),
+            ("POST", reverse("hotels:manager_hotels_list_create")),
+            ("GET", reverse("hotels:manager_hotel_detail", kwargs={"hotel_id": self.hotel_a.id})),
+            ("GET", reverse("hotels:manager_room_types_list_create", kwargs={"hotel_id": self.hotel_a.id})),
+            ("GET", reverse("hotels:manager_room_type_detail", kwargs={"room_type_id": self.room_a.id})),
+        ]
+        for method, url in endpoints:
+            if method == "GET":
+                res = self.client.get(url)
+            else:
+                res = self.client.post(url, data=json.dumps({}), content_type="application/json")
+            self.assertEqual(res.status_code, 401, f"Expected 401 for Anon on {method} {url}")
+            self.assertEqual(res.json()["message"], "Authentication required.")

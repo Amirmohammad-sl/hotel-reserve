@@ -24,7 +24,7 @@ from apps.bookings.services import (
     create_booking,
     validate_discount_code,
 )
-from apps.core.decorators import role_required
+from apps.core.decorators import role_required, verified_required
 from apps.core.forms import form_errors
 from apps.core.http import json_error, json_ok, parse_json
 from apps.hotels.models import Hotel, RoomType
@@ -139,6 +139,7 @@ def discount_validate_view(request):
 
 
 @role_required("guest")
+@verified_required
 def booking_create_view(request):
     """
     POST /api/bookings/
@@ -197,7 +198,7 @@ def my_bookings_list_view(request):
     """
     bookings = (
         Booking.objects.for_guest(request.user)
-        .select_related("room_type", "room_type__hotel", "discount_code")
+        .select_related("guest", "room_type", "room_type__hotel", "discount_code")
         .order_by("-created_at")
     )
     bookings_list = list(bookings)
@@ -215,7 +216,7 @@ def booking_cancel_view(request, booking_id):
     booking = (
         Booking.objects.for_guest(request.user)
         .filter(id=booking_id)
-        .select_related("room_type", "room_type__hotel", "discount_code")
+        .select_related("guest", "room_type", "room_type__hotel", "discount_code")
         .first()
     )
     if not booking:
@@ -343,7 +344,7 @@ def manager_hotel_bookings_list_view(request, hotel_id):
 
     bookings_qs = (
         Booking.objects.for_hotel(hotel)
-        .select_related("guest", "room_type", "discount_code")
+        .select_related("guest", "room_type", "room_type__hotel", "discount_code")
         .order_by("-created_at")
     )
 
