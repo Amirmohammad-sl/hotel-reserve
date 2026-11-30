@@ -55,9 +55,9 @@ Django + PostgreSQL backend, React + Vite + Tailwind frontend. Built by two oper
    npm run lint
    npm run build
    ```
-## Demo accounts / seed data (P2-10)
+## Demo accounts / seed data (P2-10 + UI/data expansion)
 
-Populate the database with course-required test fixtures (2 managers, 5 guests, 7 hotels in 4 cities, 17 room types, discount codes, 21 bookings):
+Populate the database with course-required test fixtures (2 managers, 5 guests, 18 hotels across 8 cities, 39 room types, discount codes, 21 bookings):
 
 ```bash
 # From backend directory with venv activated:
@@ -71,8 +71,8 @@ python manage.py seed_demo --reset
 
 | Username | Email | Password | Role | Description |
 |---|---|---|---|---|
-| `manager1` | `manager1@hotel.com` | `Manager123!` | Manager | Owns 4 hotels in Tehran and Isfahan |
-| `manager2` | `manager2@hotel.com` | `Manager123!` | Manager | Owns 3 hotels in Shiraz and Yazd |
+| `manager1` | `manager1@hotel.com` | `Manager123!` | Manager | Owns 9 hotels in Tehran, Isfahan, Mashhad, and Tabriz |
+| `manager2` | `manager2@hotel.com` | `Manager123!` | Manager | Owns 9 hotels in Shiraz, Yazd, Kish, and Ramsar |
 | `guest1` | `guest1@test.com` | `Guest123!` | Guest | Verified guest user with past/current/future bookings |
 | `guest2` | `guest2@test.com` | `Guest123!` | Guest | Verified guest user with past/current/future bookings |
 | `guest3` | `guest3@test.com` | `Guest123!` | Guest | Verified guest user with past/current/future bookings |
@@ -81,10 +81,14 @@ python manage.py seed_demo --reset
 
 ### Demo Hotels & Cities
 
-- **Tehran**: هتل اسپیناس پالاس (5★), هتل پارسیان آزادی (5★)
-- **Isfahan**: هتل عباسی (5★), هتل بین‌المللی کوثر (5★)
-- **Shiraz**: هتل بزرگ چمران (5★), هتل سنتی زندیه (5★)
-- **Yazd**: هتل داد یزد (4★)
+- **Tehran (تهران)**: هتل اسپیناس پالاس (5★), هتل پارسیان آزادی (5★), هتل بین‌المللی اسپیناس بلوار (5★)
+- **Isfahan (اصفهان)**: هتل عباسی (5★), هتل بین‌المللی کوثر (5★), هتل سنتی قصر منشی (4★)
+- **Mashhad (مشهد)**: هتل مجلل درویشی (5★), هتل بین‌المللی پارس مشهد (5★)
+- **Tabriz (تبریز)**: هتل صخره‌ای لاله کندوان (5★)
+- **Shiraz (شیراز)**: هتل بزرگ چمران (5★), هتل هما شیراز (5★), هتل الیزه شیراز (4★)
+- **Yazd (یزد)**: هتل داد یزد (4★), هتل پارسیان صفائیه یزد (5★), هتل باغ مشیرالممالک (4★)
+- **Kish (کیش)**: هتل دریایی ترنج کیش (5★), هتل بزرگ داریوش کیش (5★)
+- **Ramsar (رامسر)**: هتل قدیم و جدید رامسر (4★)
 
 
 ## Session management & maintenance (P3-06)

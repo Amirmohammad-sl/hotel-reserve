@@ -9,8 +9,8 @@
 
 | نقش کاربری | نام کاربری | ایمیل | کلمه عبور | مشخصات و سناریوی دمو |
 |---|---|---|---|---|
-| **Hotel Manager** | `manager1` | `manager1@hotel.com` | `Manager123!` | علیرضا رضایی (مدیر هتل‌های تهران، اصفهان، شیراز — بررسی ایزولاسیون داده) |
-| **Hotel Manager** | `manager2` | `manager2@hotel.com` | `Manager123!` | سارا احمدی (مدیر هتل‌های کیش و مشهد — بررسی دسترسی مجزا) |
+| **Hotel Manager** | `manager1` | `manager1@hotel.com` | `Manager123!` | علیرضا رضایی (مدیر ۹ هتل در تهران، اصفهان، مشهد و تبریز — بررسی ایزولاسیون داده) |
+| **Hotel Manager** | `manager2` | `manager2@hotel.com` | `Manager123!` | سارا احمدی (مدیر ۹ هتل در شیراز، یزد، کیش و رامسر — بررسی دسترسی مجزا) |
 | **Guest** | `guest1` | `guest1@test.com` | `Guest123!` | علی محمدی (مسافر تاییدشده، بررسی کوکی سشن و تاریخچه رزرو) |
 | **Guest** | `guest2` | `guest2@test.com` | `Guest123!` | مریم کریمی (مسافر تاییدشده، تست رزروهای همزمان) |
 | **Guest جدید** | `new_guest` | `new_guest@test.com` | `Test1234!` | کاربر ثبت‌نامی زنده جهت دمو تایید ایمیل با توکن ۴۸ ساعته |
@@ -37,21 +37,20 @@
 2. باز کردن کنسول مرورگر (DevTools > Application > Storage):
    - نمایش کوکی `sessionid` با فلگ `HttpOnly=True` و انقضای ۱۴ روزه (۱,۲۰۹,۶۰۰ ثانیه).
    - نمایش کوکی `csrftoken` با فلگ `HttpOnly=False` جهت احراز صحت در تمام متدهای نامن (POST/PUT/DELETE).
-   - نمایش کوکی‌های کاربردی `last_city` و `recent_hotels` که آخرین شهر جستجوشده و هتل‌های مشاهده‌شده را برای بازگشت بعدی ذخیره می‌کنند.
-3. جستجوی هتل در شهر اصفهان با بازه قیمتی:
-   - توضیح استفاده از `HotelQuerySet.with_min_price()` برای محاسبه حداقل قیمت هر شب مستقیماً در موتور دیتابیس SQL (حذف ۵۰ کوئری اضافی و حل مسئله N+1).
+    - نمایش کوکی‌های کاربردی و نشست (`last_city` برای آخرین شهر جستجوشده و `recent_hotel_ids` در نشست سرور برای هتل‌های اخیراً مشاهده‌شده).
+3. جستجوی هتل در شهر اصفهان با فیلتر ستاره (`star_rating`)، بازه قیمتی، مرتب‌سازی (`sort`) و انتخاب تاریخ با تقویم شمسی (`PersianDatePicker`):
+   - توضیح استفاده از `HotelQuerySet.with_min_price()` برای محاسبه حداقل قیمت هر شب مستقیماً در موتور دیتابیس SQL (حل مسئله N+1) و ارسال تاریخ‌های ISO به بک‌اند.
 
 ### ۳. استعلام آنی قیمت (Fetch/AJAX Quote) و رزرو با قفل سطری (۲ دقیقه)
 1. باز کردن صفحه هتل عباسی اصفهان (`/hotels/:id`).
-2. انتخاب تاریخ ورود و خروج:
+2. انتخاب تاریخ ورود و خروج با تقویم شمسی:
    - نمایش محاسبه برخط ظرفیت آزاد توسط `RoomTypeQuerySet.with_availability()`.
-3. تغییر تعداد اتاق‌ها و وارد کردن کد تخفیف `NOROOZ1403`:
-   - نمایش ارسال درخواست در پس‌زمینه (Fetch/AJAX Debounced) به اندپوینت `/api/bookings/quote/`.
+3. تغییر تعداد اتاق‌ها و وارد کردن کد تخفیف `ISFAHAN25`:
+   - نمایش ارسال درخواست در پس‌زمینه (Fetch/AJAX) به اندپوینت `/api/bookings/quote/` و اعتبارسنجی کد با `/api/discounts/validate/`.
    - نمایش محاسبه فوری تخفیف و تفکیک قیمت کل بدون نیاز به Refresh کل صفحه.
 4. کلیک روی دکمه ثبت نهایی رزرو:
-   - ثبت قطعی رزرو و دریافت کد پیگیری اختصاصی (UUID).
+   - ثبت قطعی رزرو و دریافت شناسه رزرو در سیستم (مشاهده در «رزروهای من»).
    - توضیح فنی عملکرد اتمیک رزرو: استفاده از `transaction.atomic()` به همراه `select_for_update()` روی ردیف `RoomType` در پایگاه داده جهت جلوگیری از خطای همزمانی و اوربوکینگ (Overbooking).
-   - نمایش ارسال خودکار ایمیل تایید رزرو از طریق کال‌بک `transaction.on_commit` در ترمینال.
 
 ---
 
@@ -61,30 +60,30 @@
 
 ### ۱. احراز هویت مدیر هتل و ایزولاسیون کامل داده‌ها (۱.۵ دقیقه)
 1. خروج از حساب مسافر و ورود با حساب مدیر `manager1`.
-2. ورود به پنل مدیریت هتل‌ها (`/manager/hotels`):
-   - نمایش هتل‌های تهران، اصفهان و شیراز و عدم نمایش هتل‌های مشهد و کیش (متعلق به `manager2`).
-   - تست تلاش برای دسترسی به هتل مدیر دیگر با تغییر دستی ID در آدرس بار:
+2. ورود به پنل مدیریت هتل‌ها (`/manager`):
+   - نمایش ۹ هتل متعلق به `manager1` (تهران، اصفهان، مشهد، تبریز) و عدم نمایش ۹ هتل متعلق به `manager2` (شیراز، یزد، کیش، رامسر).
+   - تست تلاش برای دسترسی به هتل مدیر دیگر از طریق API (`/api/manager/hotels/<id>/`):
      - دریافت خطای **404 Not Found** (نه 403 Forbidden!) جهت جلوگیری از نشت اطلاعات و حملات سرشماری شناسه (ID Enumeration Defense).
    - توضیح متد `HotelQuerySet.owned_by(request.user)` در لایه کوئری‌ست.
 
 ### ۲. تقویم ظرفیت، جابجایی در یک روز، و مدیریت کدهای تخفیف (۱.۵ دقیقه)
-1. باز کردن تقویم ظرفیت و اشغال هتل (`/manager/hotels/:id/availability`):
+1. باز کردن تب تقویم ظرفیت و اشغال هتل در `/manager`:
    - نمایش وضعیت روزهای رزروشده، سهمیه باقیمانده و ظرفیت کل.
    - نمایش پشتیبانی از جابجایی مسافران در یک روز (Same-day Turnover): خروج مسافر اول در ساعت ۱۲ و ورود مسافر دوم در ساعت ۱۴ همان روز بدون تداخل با شرط `check_in < existing.check_out AND check_out > existing.check_in`.
-2. ورود به بخش کدهای تخفیف هتل (`/manager/hotels/:id/discounts`):
+2. ورود به تب کدهای تخفیف هتل در `/manager`:
    - مشاهده لیست کدها، سقف استفاده (`max_uses`) و شمارنده استفاده فعلی (`used_count`).
    - تعریف یک کد تخفیف جدید با فرم اعتبارسنجی‌شده جنگو.
 
 ### ۳. بهینه‌سازی کوئری‌ها، تست‌های جامع، لاگ‌ها و نسخه پشتیبان (۱.۵ دقیقه)
 1. نمایش نتایج بهینه‌سازی فاز ۴:
-   - ارجاع به تست‌های `assertNumQueries` در فایل `test_queries.py`: تعداد کوئری‌های واکشی لیست هتل‌ها از ۲۲ به ۲ کوئری کاهش یافته است.
-   - نمایش لودر کش تمپلیت‌های جنگو (`django.template.loaders.cached.Loader`) در محیط پروداکشن.
-   - بررسی گزارش بهینه‌سازی باندل فرانت‌اند با Lazy Loading مسیرها در `App.jsx` و کاهش سایز باندل اولیه از ۴۸۰ کیلوبایت به زیر ۱۶۰ کیلوبایت.
+   - ارجاع به تست‌های `assertNumQueries` در `apps/hotels/tests.py` و `apps/bookings/tests.py`: تعداد کوئری‌های واکشی لیست هتل‌ها در سطح ۲ کوئری ثابت $O(1)$ و لیست رزروهای مدیر در ۴ کوئری ثابت (۲ کوئری میان‌افزار احراز هویت + ۲ کوئری ویو) تثبیت شده است.
+   - نمایش لودر کش تمپلیت‌های جنگو (`django.template.loaders.cached.Loader`) در محیط غیردیباگ (`not DEBUG`).
+   - بررسی گزارش بهینه‌سازی باندل فرانت‌اند با Lazy Loading مسیرها در `App.jsx` و کاهش سایز باندل اصلی `app.js` از ۴۰۱ کیلوبایت به حدود ۲۷۷ کیلوبایت (gzip ~۸۸ کیلوبایت).
 2. مانیتورینگ لاگ‌ها در دایرکتوری `backend/logs/`:
    - نمایش `app.log`: ثبت تمام درخواست‌های HTTP به همراه زمان پردازش بر حسب میلی‌ثانیه توسط `RequestLogMiddleware`.
-   - نمایش `security.log`: لاگ ورودها، خروج‌ها و تلاش‌های مشکوک برای تغییر نقش یا نفوذ.
+   - نمایش `security.log`: لاگ ورودها، خروج‌ها، تایید ایمیل و تلاش‌های دسترسی غیرمجاز.
 3. صحه‌گذاری آزمون‌ها و بکاپ دیتابیس:
-   - نمایش اجرای ۳۱۳ تست خودکار سبز (۲۹۹ تست جنگو و ۱۴ تست اسموک فرانت‌اند).
+   - نمایش اجرای کامل ۳۱۶ تست خودکار سبز (۳۰۲ تست جنگو با پوشش ۹۷٪ + ۱۴ تست اسموک فرانت‌اند).
    - نمایش فایل نهایی پشتیبان رسمی پایگاه داده در `db_backup/hotel_db_final.sql`.
 
 ---
@@ -94,30 +93,30 @@
 در صورت درخواست استاد برای ارزیابی مستقیم تسلط بر پیاده‌سازی، این ۵ بخش مسیر کامل **View → Form → Model/Manager** را نشان می‌دهند:
 
 ### ۱. استعلام آنی قیمت با اعتبارسنجی فرم و بدون DRF
-- **مسیر فایل ویو:** `backend/apps/bookings/views.py` (`BookingQuoteView`)
+- **مسیر فایل ویو:** `backend/apps/bookings/views.py` (`quote_view`)
 - **فرم اعتبارسنجی:** `BookingQuoteForm` در `backend/apps/bookings/forms.py`
-- **منطق تخفیف:** `DiscountCodeManager.get_valid()` در `backend/apps/bookings/models.py`
-- **نکته کلیدی:** اعتبارسنجی قیود ورود قبل از خروج، ظرفیت اتاق و کنترل سقف مصرف تخفیف به صورت کاملاً متمرکز در متد `clean()` فرم جنگو.
+- **منطق تخفیف:** `DiscountCodeQuerySet.get_valid()` (از طریق `DiscountCode.objects`) در `backend/apps/bookings/models.py`
+- **نکته کلیدی:** اعتبارسنجی قیود ورود قبل از خروج، ظرفیت اتاق و ظرفیت نفرات به صورت متمرکز در متد `clean()` فرم جنگو.
 
 ### ۲. ثبت رزرو همزمان و قفل سطری دیتابیس
-- **مسیر فایل ویو:** `backend/apps/bookings/views.py` (`BookingCreateView`)
-- **فرم اعتبارسنجی:** `BookingCreateForm` در `backend/apps/bookings/forms.py`
-- **سرویس دیتابیس:** تابع `create_booking_atomic()` با `select_for_update()` روی ردیف `RoomType`
-- **نکته کلیدی:** استفاده از `transaction.atomic()` برای حفظ جامعیت داده و فراخوانی ارسال ایمیل تایید از طریق `transaction.on_commit()`.
+- **مسیر فایل ویو:** `backend/apps/bookings/views.py` (`booking_create_view`)
+- **فرم اعتبارسنجی:** `BookingQuoteForm` در `backend/apps/bookings/forms.py`
+- **سرویس دیتابیس:** تابع `create_booking()` در `backend/apps/bookings/services.py` با `select_for_update()` روی ردیف `RoomType` و `DiscountCode`
+- **نکته کلیدی:** استفاده از `transaction.atomic()` برای حفظ جامعیت داده و افزایش اتمیک `used_count` با `F("used_count") + 1`.
 
 ### ۳. تایید بدون حالت ایمیل با امضای رمزنگاری‌شده (Stateless Token)
 - **مسیر فایل ویو:** `backend/apps/accounts/views.py` (`verify_email_view` و `resend_verification_view`)
 - **دکوراتور امنیتی:** `@verified_required` در `backend/apps/core/decorators.py`
-- **ماژول استاندارد:** `django.core.signing.TimestampSigner`
-- **نکته کلیدی:** توکن شامل هش محرمانه کاربری و زمان انقضای ۴۸ ساعته است و هیچ جدول اضافی یا کوئری پاک‌سازی در دیتابیس نیاز ندارد.
+- **ماژول استاندارد:** `django.core.signing.TimestampSigner` در `backend/apps/accounts/tokens.py`
+- **نکته کلیدی:** توکن شامل شناسه کاربری و زمان صدور با انقضای ۴۸ ساعته است و هیچ جدول اضافی یا کوئری پاک‌سازی در دیتابیس نیاز ندارد.
 
 ### ۴. تجمیع کمترین قیمت هتل‌ها در کوئری SQL (حذف N+1)
-- **مسیر فایل ویو:** `backend/apps/hotels/views.py` (`hotel_list_view`)
-- **فرم جستجو:** `HotelSearchForm` در `backend/apps/hotels/forms.py`
-- **کوئری‌ست:** متد `with_min_price()` در `backend/apps/hotels/models.py` (`HotelQuerySet`)
-- **نکته کلیدی:** الحاق `models.Min('room_types__price_per_night')` به کوئری اصلی برای انجام عملیات تجمیع در سطح دیتابیس PostgreSQL.
+- **مسیر فایل ویو:** `backend/apps/hotels/views.py` (`hotels_list_view`)
+- **فرم جستجو:** `SearchForm` در `backend/apps/hotels/forms.py`
+- **کوئری‌ست:** متد `with_min_price()` در `backend/apps/hotels/models.py` (`HotelQuerySet`) و `RoomTypeQuerySet.with_availability()`
+- **نکته کلیدی:** الحاق `models.Min('room_types__price_per_night')` و زیرکوئری موجودی برای انجام محاسبات در سطح دیتابیس PostgreSQL.
 
 ### ۵. مهار حملات سرشماری شناسه (ID Enumeration Defense)
-- **مسیر فایل ویو:** `backend/apps/hotels/views.py` (`manager_hotel_detail_view` و `manager_room_view`)
-- **تکنیک امنیتی:** `get_object_or_404(Hotel.objects.filter(owner=request.user), id=hotel_id)`
+- **مسیر فایل ویو:** `backend/apps/hotels/views.py` (`manager_hotel_detail_update_delete_view` و `manager_room_type_detail_update_delete_view`)
+- **تکنیک امنیتی:** `Hotel.objects.owned_by(request.user).filter(id=hotel_id).first()` و بازگرداندن `json_error("Hotel not found.", status=404)`
 - **نکته کلیدی:** صدور خطای ۴۰۴ به جای ۴۰۳ برای جلوگیری از اطلاع مهاجم از وجود شناسه‌های سایر کاربران.

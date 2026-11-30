@@ -9,7 +9,7 @@
 بر اساس تصمیم‌های معماری پروژه (به‌ویژه تصمیم‌های `D-001` و `D-002` در سند `DECISIONS.md`)، اصول زیر در طراحی تمامی Viewها رعایت شده‌اند:
 1. **جداسازی کامل مسئولیت‌ها (Fat Models & Managers, Thin Views):** ویوها صرفاً وظیفه دریافت درخواست، اعتبارسنجی اولیه با استفاده از فرم‌های جنگو، فراخوانی متدهای تخصصی در لایه QuerySet/Manager و بازگرداندن پاسخ خروجی را بر عهده دارند و هیچ‌گونه محاسبات پیچیده تجاری در بدنه ویوها قرار نگرفته است.
 2. **اعتبارسنجی اکید داده‌های ورودی با Django Forms:** هیچ داده ورودی به صورت مستقیم و خام (Raw JSON) مورد پردازش قرار نمی‌گیرد؛ کلیه اندپوینت‌های تغییردهنده وضعیت (Write Endpoints) با استفاده از کلاس‌های `Form` یا `ModelForm` جنگو اعتبارسنجی می‌شوند.
-3. **پوشش یکنواخت پاسخ‌های وب (Standard JSON Envelope):** کلیه پاسخ‌های موفق در ساختار `{"data": ...}` با وضعیت `200` یا `201`، و کلیه پاسخ‌های خطا در ساختار `{"error": "message", "errors": {...}}` با کدهای وضعیت مناسب (`400`, `401`, `403`, `404`, `409`, `500`) ارسال می‌شوند.
+3. **پوشش یکنواخت پاسخ‌های وب (Standard JSON Envelope):** کلیه پاسخ‌های موفق در ساختار `{"data": ...}` با وضعیت `200` یا `201`، و کلیه پاسخ‌های خطا در ساختار `{"message": "...", "errors": {...}}` با کدهای وضعیت مناسب (`400`, `401`, `403`, `404`, `405`, `409`, `500`) ارسال می‌شوند.
 4. **تراکنش‌های اتمیک و کنترل همزمانی (Concurrency Control & ACID):** عملیات‌های بحرانی نظیر ثبت رزرو در بلوک `transaction.atomic()` و با قفل‌گذاری بدبینانه ردیف‌ها (`select_for_update()`) پیاده‌سازی شده‌اند تا از رزرو مازاد (Overbooking) در محیط‌های چندکاربره کاملاً پیشگیری شود.
 5. **ایزولاسیون چندمستأجری (Multi-Tenant Isolation):** دسترسی مدیران هتل به هتل‌ها، اتاق‌ها، رزروها و تخفیف‌ها به صورت قطعی از طریق فیلترهای اسکوپ‌بندی شده مدل (`owned_by(request.user)`) ایزوله شده است.
 
@@ -39,8 +39,8 @@
 | **۱۸** | `hotels` | `manager_hotel_detail_update_delete_view` | `/api/manager/hotels/<id>/` | `GET`, `PUT`, `DELETE` | مدیر هتل (`manager`) | `HotelForm` | `Hotel.objects.owned_by()` |
 | **۱۹** | `hotels` | `manager_room_types_list_create_view` | `/api/manager/hotels/<id>/room-types/` | `GET`, `POST` | مدیر هتل (`manager`) | `RoomTypeForm` | `RoomType.objects.owned_by()`, `Hotel.objects.owned_by()` |
 | **۲۰** | `hotels` | `manager_room_type_detail_update_delete_view` | `/api/manager/room-types/<id>/` | `GET`, `PUT`, `DELETE` | مدیر هتل (`manager`) | `RoomTypeForm` | `RoomType.objects.owned_by()` |
-| **۲۱** | `bookings` | `quote_view` | `/api/bookings/quote/` | `POST` | عمومی / مهمان | `BookingQuoteForm` | `RoomType.objects.with_availability()`, `DiscountCode.objects.get_valid()` |
-| **۲۲** | `bookings` | `discount_validate_view` | `/api/discounts/validate/` | `POST` | عمومی / مهمان | `DiscountValidateForm` | `DiscountCode.objects.get_valid()` |
+| **۲۱** | `bookings` | `quote_view` | `/api/bookings/quote/` | `POST` | مهمان (`guest`) | `BookingQuoteForm` | `RoomType.objects.with_availability()`, `DiscountCode.objects.get_valid()` |
+| **۲۲** | `bookings` | `discount_validate_view` | `/api/discounts/validate/` | `POST` | مهمان (`guest`) | `DiscountValidateForm` | `DiscountCode.objects.get_valid()` |
 | **۲۳** | `bookings` | `booking_create_view` | `/api/bookings/` | `POST` | مهمان تاییدشده (`guest`, `verified`) | `BookingQuoteForm` | `Booking.objects.active().overlapping()`, `DiscountCode.objects.get_valid()` |
 | **۲۴** | `bookings` | `my_bookings_list_view` | `/api/bookings/mine/` | `GET` | مهمان (`guest`) | - | `Booking.objects.for_guest()` |
 | **۲۵** | `bookings` | `booking_cancel_view` | `/api/bookings/<id>/cancel/` | `POST` | مهمان (`guest`) | - | `Booking.objects.for_guest()`, `Booking.objects.filter()` |
@@ -121,20 +121,20 @@
 
 #### ۲. `hotels_list_view`
 - **مسیر و متد:** `GET /api/hotels/`
-- **فرم اعتبارسنجی:** `SearchForm` (اعتبارسنجی تاریخ‌های ورود و خروج، تعداد مسافران، بازه قیمت و عبارت جستجو)
+- **فرم اعتبارسنجی:** `SearchForm` (اعتبارسنجی تاریخ‌های ورود و خروج، تعداد مسافران، بازه قیمت، حداقل ستاره `star_rating`، ترتیب `sort` و عبارت جستجو `q`)
 - **منیجر و کوئری بهینه:**
-  - استفاده همزمان از `Hotel.objects.active().in_city(city).with_min_price()`
-  - الحاق بهینه ظرفیت اتاق‌ها با `Prefetch("room_types", queryset=RoomType.objects.with_availability(check_in, check_out))`
-  - این ترکیب از بروز خطای **N+1 Queries** کاملاً جلوگیری کرده و کمترین قیمت و موجودی را در قالب یک فراخوانی بهینه پایگاه داده محاسبه می‌کند.
-- **کوکی سابقه:** تنظیم کوکی `last_city` با طول عمر ۳۰ روز جهت یادآوری آخرین جستجوی کاربر در مراجعات بعدی.
+  - استفاده همزمان از `Hotel.objects.active().in_city(city).with_min_price()`، فیلتر ستاره (`star_rating__gte`) و نرمال‌سازی حروف فارسی/عربی (`ي`↔`ی` و `ك`↔`ک`) روی عبارت `q`
+  - الحاق بهینه ظرفیت اتاق‌ها با `Prefetch("room_types", queryset=RoomType.objects.with_availability(check_in, check_out))` بدون prefetch اضافی `amenities`
+  - این ترکیب از بروز خطای **N+1 Queries** کاملاً جلوگیری کرده و کمترین قیمت و موجودی را در قالب دو کوئری بهینه پایگاه داده محاسبه می‌کند.
+- **کوکی سابقه:** تنظیم کوکی `last_city` با طول عمر ۳۰ روز (URL-encoded و `SameSite=Lax`) جهت یادآوری آخرین جستجوی کاربر در مراجعات بعدی.
 
 #### ۳. `recent_hotels_view`
 - **مسیر و متد:** `GET /api/hotels/recent/`
-- **منطق سشن:** خواندن لیست شناسه‌های ذخیره‌شده در `request.session["recent_hotels"]` و واکشی اطلاعات هتل‌ها با `with_min_price()`.
+- **منطق سشن:** خواندن لیست شناسه‌های ذخیره‌شده در `request.session["recent_hotel_ids"]` و واکشی اطلاعات هتل‌ها با `with_min_price()` به ترتیب آخرین بازدید.
 
 #### ۴. `hotel_detail_view`
 - **مسیر و متد:** `GET /api/hotels/<hotel_id>/`
-- **عملکرد:** واکشی مشخصات کامل هتل، تمامی انواع اتاق‌ها و امکانات رفاهی؛ الحاق شناسه هتل به سشن `recent_hotels` با حفظ ترتیب مراجعات اخیر و حداکثر سقف ۵ هتل.
+- **عملکرد:** واکشی مشخصات کامل هتل، تمامی انواع اتاق‌ها و امکانات رفاهی؛ الحاق شناسه هتل به سشن `recent_hotel_ids` با حفظ ترتیب مراجعات اخیر و حداکثر سقف ۱۰ هتل.
 
 #### ۵. `hotel_rooms_view`
 - **مسیر و متد:** `GET /api/hotels/<hotel_id>/rooms/`
@@ -147,9 +147,9 @@
 - **عملکرد:** بازگرداندن کاتالوگ جامع امکانات رفاهی هتل (وای‌فای، استخر، صبحانه، پارکینگ، باشگاه و...) جهت انتساب در فرم‌های تعریف اتاق توسط مدیر.
 
 #### ۷. اندپوینت‌های پنل مدیریت هتل (`manager_hotels_list_create_view`, `manager_hotel_detail_update_delete_view`)
-- **مسیرها:** `GET, POST /api/manager/hotels/` و `GET, PUT, DELETE /api/manager/hotels/<hotel_id>/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.MANAGER)`
-- **فرم اعتبارسنجی:** `HotelForm` (اعتبارسنجی نام، شهر، آدرس، مختصات جغرافیایی و امتیاز ستاره)
+- **مسیرها:** `GET, POST /api/manager/hotels/` و `GET, PUT, PATCH, DELETE /api/manager/hotels/<hotel_id>/`
+- **دکوراتورها:** `@role_required("manager")` و `@verified_required(methods=["POST"])` روی مسیر لیست/ایجاد؛ و `@role_required("manager")` روی جزئیات/ویرایش/حذف
+- **فرم اعتبارسنجی:** `HotelForm` (اعتبارسنجی نام، شهر، آدرس، توضیحات، مختصات جغرافیایی، تصویر و امتیاز ستاره)
 - **منیجر و ایزولاسیون:** `Hotel.objects.owned_by(request.user)`. هر مدیر صرفاً قادر به مشاهده، ویرایش یا حذف هتل‌های تحت مالکیت خود می‌باشد. درخواست دسترسی به هتل سایر مدیران با خطای `404 Not Found` پاسخ داده می‌شود تا هویت داده‌ها نشت نکند.
 
 #### ۸. اندپوینت‌های مدیریت انواع اتاق (`manager_room_types_list_create_view`, `manager_room_type_detail_update_delete_view`)
@@ -163,55 +163,59 @@
 
 #### ۱. `quote_view`
 - **مسیر و متد:** `POST /api/bookings/quote/`
+- **دکوراتور:** `@role_required("guest")`
 - **فرم اعتبارسنجی:** `BookingQuoteForm` (بررسی ترتیب تاریخی `check_in < check_out`، معتبر بودن نوع اتاق و ظرفیت نفرات)
 - **سرویس و منیجر:** فراخوانی `services.calculate_booking_quote`، استعلام ظرفیت آزاد از `RoomType.objects.with_availability` و اعتبارسنجی کوپن از `DiscountCode.objects.get_valid(hotel, code)`.
-- **خروجی:** بازگرداندن پیش‌فاکتور شامل تعداد شب‌ها، قیمت پایه، مبلغ و درصد تخفیف اعمال‌شده، و قیمت نهایی قابل پرداخت.
+- **خروجی:** بازگرداندن پیش‌فاکتور شامل تعداد شب‌ها، قیمت پایه، مبلغ تخفیف اعمال‌شده، قیمت نهایی قابل پرداخت و `available`.
 
 #### ۲. `discount_validate_view`
 - **مسیر و متد:** `POST /api/discounts/validate/`
+- **دکوراتور:** `@role_required("guest")`
 - **فرم اعتبارسنجی:** `DiscountValidateForm`
-- **منیجر:** `DiscountCode.objects.get_valid(hotel, code)`
-- **عملکرد:** بررسی آنی فعال بودن کد تخفیف در رویداد خروج فوکوس (onBlur) اینپوت در فرانت‌اند با متد AJAX.
+- **منیجر:** `DiscountCode.objects.get_valid(hotel, code)` (در لایه `validate_discount_code`)
+- **عملکرد:** بررسی آنی فعال بودن کد تخفیف پیش از ثبت رزرو.
 
 #### ۳. `booking_create_view` (هسته تراکنشی سامانه)
 - **مسیر و متد:** `POST /api/bookings/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.GUEST)`, `@verified_required`
+- **دکوراتورها:** `@role_required("guest")`, `@verified_required`
 - **فرم اعتبارسنجی:** `BookingQuoteForm`
 - **کنترل همزمانی و تراکنش (ACID & Concurrency):**
-  - اجرای سراسری در بلوک `with transaction.atomic():`
+  - اجرای سراسری در بلوک `with transaction.atomic():` درون تابع `create_booking`
   - اعمال قفل بدبینانه روی ردیف نوع اتاق: `RoomType.objects.select_for_update().get(id=...)`
-  - استعلام همپوشانی رزروهای قطعی با متد منیجر: `Booking.objects.active().filter(room_type=room_type).overlapping(check_in, check_out)`
+  - استعلام همپوشانی رزروهای قطعی با متد منیجر: `Booking.objects.active().filter(room_type=room_type).overlapping(check_in, check_out)` (از طریق `RoomType.objects.with_availability`)
   - محاسبه موجودی باقی‌مانده؛ در صورت ناکافی بودن ظرفیت، لغو تراکنش و بازگرداندن خطای `409 Conflict`.
   - در صورت وجود کد تخفیف: قفل‌گذاری روی سطر تخفیف با `select_for_update()`، تایید عدم اتمام سقف مجاز و افزایش اتمیک `used_count` با `F("used_count") + 1`.
-  - ارسال ایمیل تاییدیه رزرو در رویداد `transaction.on_commit` جهت اطمینان از پایدار شدن رزرو در پایگاه داده قبل از ارسال ایمیل.
+  - ثبت رزرو با اسنپ‌شات قیمت (`price_per_night_snapshot`) و بازگرداندن پاسخ `201 Created`.
 
 #### ۴. `my_bookings_list_view`
 - **مسیر و متد:** `GET /api/bookings/mine/`
-- **دکوراتور:** `@login_required_json`, `@role_required(Role.GUEST)`
-- **منیجر:** `Booking.objects.for_guest(request.user).select_related("room_type__hotel")`
-- **عملکرد:** فهرست‌سازی تاریخچه رزروهای مسافر با جزئیات کامل هتل و اتاق.
+- **دکوراتور:** `@role_required("guest")`, `@require_GET`
+- **منیجر:** `Booking.objects.for_guest(request.user).select_related("guest", "room_type", "room_type__hotel", "discount_code")`
+- **عملکرد:** فهرست‌سازی تاریخچه رزروهای مسافر با جزئیات کامل هتل و اتاق در ۳ کوئری ثابت (بدون مشکل N+1).
 
 #### ۵. `booking_cancel_view`
 - **مسیر و متد:** `POST /api/bookings/<booking_id>/cancel/`
-- **دکوراتور:** `@login_required_json`, `@role_required(Role.GUEST)`
+- **دکوراتور:** `@role_required("guest")`, `@require_POST`
 - **منیجر و تراکنش:**
-  - واکشی رزرو با `Booking.objects.for_guest(request.user).filter(id=booking_id).first()`
-  - در صورت لغو: اجرای اتمیک تغییر وضعیت به `status = Booking.Status.CANCELLED` و کسر خودکار `used_count` کد تخفیف در صورت استفاده با شرط `F("used_count") - 1`.
+  - واکشی رزرو با `Booking.objects.for_guest(request.user).filter(id=booking_id)...first()` (بازگرداندن ۴۰۴ در صورت عدم مالکیت)
+  - در صورت لغو درون `cancel_booking`: تغییر اتمیک وضعیت به `Booking.Status.CANCELLED`، ثبت `cancelled_at` و کسر خودکار `used_count` کد تخفیف با `F("used_count") - 1`.
 
 #### ۶. اندپوینت‌های مدیریت کدهای تخفیف (`manager_discounts_list_create_view`, `manager_discount_detail_update_delete_view`)
 - **مسیرها:** `/api/manager/hotels/<hotel_id>/discounts/` و `/api/manager/discounts/<discount_id>/`
-- **دکوراتورها:** `@login_required_json`, `@role_required(Role.MANAGER)`
+- **دکوراتور:** `@role_required("manager")`
 - **فرم اعتبارسنجی:** `DiscountCodeForm` (اعتبارسنجی کد، درصد تخفیف ۱ تا ۱۰۰، بازه تاریخی، سقف استفاده)
-- **منیجر:** `DiscountCode.objects.for_hotel(hotel).owned_by(request.user)`.
+- **منیجر:** `DiscountCode.objects.for_hotel(hotel)` و `DiscountCode.objects.owned_by(request.user)`.
 
 #### ۷. `manager_hotel_bookings_list_view`
 - **مسیر و متد:** `GET /api/manager/hotels/<hotel_id>/bookings/`
-- **فرم فیلتر:** `ManagerBookingFilterForm` (فیلتر بر اساس وضعیت `status` و بازه تاریخی)
-- **منیجر:** `Booking.objects.for_hotel(hotel).select_related("room_type", "guest", "discount_code")`.
+- **دکوراتور:** `@require_GET`, `@role_required("manager")`
+- **فرم فیلتر:** `ManagerBookingFilterForm` (فیلتر بر اساس وضعیت `status` و بازه تاریخی `date_from` و `date_to`)
+- **منیجر:** `Booking.objects.for_hotel(hotel).select_related("guest", "room_type", "room_type__hotel", "discount_code")` در ۴ کوئری ثابت.
 
 #### ۸. `manager_hotel_availability_view`
 - **مسیر و متد:** `GET /api/manager/hotels/<hotel_id>/availability/`
-- **فرم فیلتر:** `ManagerAvailabilityFilterForm` (دریافت بازه تاریخی `date_from` و `date_to`)
+- **دکوراتور:** `@require_GET`, `@role_required("manager")`
+- **فرم فیلتر:** `ManagerAvailabilityFilterForm` (دریافت بازه تاریخی `date_from` و `date_to` تا سقف ۹۰ روز)
 - **منیجر و منطق ماتریسی:**
   - استعلام انواع اتاق‌های هتل با `RoomType.objects.for_hotel(hotel)`
   - استعلام تمامی رزروهای فعال بازه مدنظر با `Booking.objects.active().for_hotel(hotel).overlapping(date_from, date_to)`
@@ -222,5 +226,5 @@
 ## ۴. جمع‌بندی معیارهای طراحی لایه Views
 
 1. **انطباق ۱۰۰ درصدی با اهداف درس وب:** هیچ چارچوب جادویی و آماده‌ای در لایه وب استفاده نشده و تمامی سازوکارهای اهراز هویت بر پایه سشن، اعتبارسنجی فرم‌ها، کوکی‌ها و پاسخ‌های JSON با کدهای خالص پایتون و جنگو توسعه یافته‌اند.
-2. **پوشش تست کامل:** تمامی ۲۹ View فوق در قالب ۲۷۸ تست واحد و یکپارچه در فایل‌های `tests.py` و `test_integration_flows.py` تحت پوشش آزمون‌های اتوماتیک قرار دارند.
+2. **پوشش تست کامل:** تمامی ۲۹ View فوق در قالب ۳۰۲ تست واحد و یکپارچه بک‌اند در فایل‌های `tests.py` و `test_integration_flows.py` (به همراه ۱۴ تست اسموک فرانت‌اند) تحت پوشش آزمون‌های اتوماتیک قرار دارند.
 3. **لاگ‌گذاری حسابرسی امنیتی (Security Auditing):** در کلیه نقاط حساس احراز هویت و دستکاری داده‌ها، لاگرهای اختصاصی `apps.security` و `apps.<app_name>` وقایع مهم را ثبت می‌کنند.

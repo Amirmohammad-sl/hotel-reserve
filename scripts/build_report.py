@@ -39,7 +39,7 @@ SECTIONS = [
 HEADER_MD = """# گزارش نهایی و مستندات فنی سامانه رزرواسیون هتل
 > **پروژه پایانی درس برنامه‌نویسی وب**  
 > **سامانه جامع جستجو، مدیریت و رزرواسیون هتل** (Hotel Booking & Management System)  
-> **نیم‌سال تحصیلی:** پاییز ۱۴۰۳ (۲۰۲۶)  
+> **نیم‌سال تحصیلی:** پاییز ۱۴۰۵ (۲۰۲۶)  
 > **توسعه‌دهندگان (تیم دونفره):**  
 > - **اپراتور A:** امیرمحمد سلیمانی (`Amirmohammad-sl`) — امضا: `amirmohammad.slmni@gmail.com`  
 > - **اپراتور B:** مهدی مرادی (`mahdimoradi-tech`) — امضا: `mahdimoradi.tech@gmail.com`  
@@ -54,9 +54,9 @@ HEADER_MD = """# گزارش نهایی و مستندات فنی سامانه ر�
 |---|---|---|
 | **Backend Framework** | Python 3.12 + Django 5.1.x | استفاده از Plain Django Views و Django Forms بدون DRF طبق ضوابط درس |
 | **Database** | PostgreSQL 16+ | اعتبارسنجی سطح دیتابیس (`CheckConstraint`)، کلیدهای خارجی با کنترل دقیق یکپارچگی |
-| **Frontend Framework** | React 19 + Vite 6 + Tailwind CSS 4 | تک‌صفحه‌ای (SPA) کاملاً RTL با فونت وزیرمتن و طراحی ریسپانسیو |
+| **Frontend Framework** | React 19 + Vite 8 + Tailwind CSS 4 | تک‌صفحه‌ای (SPA) کاملاً RTL با فونت وزیرمتن، تقویم شمسی مستقل و طراحی ریسپانسیو |
 | **Authentication** | Django Session Auth + CSRF Cookies | نشست‌های امن سرور بر بستر کوکی `HttpOnly`، پشتیبانی از `remember_me` و توکن امنیتی CSRF |
-| **Testing Suite** | Django Test Runner + Coverage.py + Node Smoke | **۳۱۳ تست خودکار** (۲۹۹ تست یکپارچه بک‌اند + ۱۴ تست رابط کاربری فرانت‌اند) با پوشش بالای ۸۰٪ |
+| **Testing Suite** | Django Test Runner + Coverage.py + Node Smoke | **۳۱۶ تست خودکار** (۳۰۲ تست واحد و یکپارچه بک‌اند + ۱۴ تست رابط کاربری فرانت‌اند) با پوشش **۹۷٪** |
 | **Logging & Audit** | Python Standard Logging (`backend/logs/`) | سه کانال تفکیک‌شده: لاگ ساختاریافته درخواست‌ها (`app.log`)، رویدادهای امنیتی (`security.log`) و خطاها (`error.log`) |
 
 ---
@@ -156,19 +156,32 @@ def markdown_to_html(md_text: str) -> str:
     def inline_format(text: str) -> str:
         # Protect escaped chars or existing entities
         text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        # Inline code `code`
-        text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+        # Protect inline code `code` before bold/italic regexes run
+        code_spans = []
+
+        def _store_code(match):
+            code_spans.append(f"<code>{match.group(1)}</code>")
+            return f"@@CODE{len(code_spans) - 1}@@"
+
+        text = re.sub(r"`([^`]+)`", _store_code, text)
         # Bold **text**
         text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
         # Italic *text*
         text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
         # Markdown links [text](url)
         text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+        for idx, span in enumerate(code_spans):
+            text = text.replace(f"@@CODE{idx}@@", span)
         return text
 
     i = 0
     while i < len(lines):
         line = lines[i]
+
+        # HTML comments (e.g. <!-- SECTION BREAK -->) — skip from rendered HTML
+        if re.match(r"^\s*<!--.*-->\s*$", line):
+            i += 1
+            continue
 
         # Fenced code block toggle
         if line.strip().startswith("```"):
@@ -483,22 +496,32 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       width: 100%;
       border-collapse: collapse;
       text-align: right;
-      font-size: 14px;
+      font-size: 13.5px;
+      table-layout: auto;
     }
 
     th {
       background-color: #f1f5f9;
       color: #0f172a;
       font-weight: 700;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-bottom: 2px solid var(--border);
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     td {
-      padding: 10px 14px;
+      padding: 9px 11px;
       border-bottom: 1px solid var(--border);
       color: #334155;
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+
+    td code, th code {
+      display: inline;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     tr:nth-child(even) {
@@ -552,10 +575,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       overflow-x: auto;
     }
 
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm 14mm;
+    }
+
     @media print {
       body {
         background-color: #ffffff;
-        font-size: 12pt;
+        font-size: 10.5pt;
+        line-height: 1.65;
       }
 
       .container {
@@ -570,12 +604,63 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         display: none !important;
       }
 
-      h1, h2 {
+      h1 {
         page-break-before: always;
+        break-before: page;
+        page-break-after: avoid;
+        break-after: avoid;
       }
 
-      pre, blockquote, .table-container, .mermaid {
+      h1:first-of-type {
+        page-break-before: auto;
+        break-before: auto;
+      }
+
+      h2, h3, h4 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      .mermaid {
+        padding: 10px;
+        margin: 12px 0;
+        overflow: visible !important;
+      }
+
+      .mermaid svg {
+        max-width: 100% !important;
+        max-height: 235mm;
+        height: auto !important;
+      }
+
+      .table-container {
+        overflow: visible !important;
+        margin: 12px 0;
+      }
+
+      table {
+        table-layout: auto;
+        width: 100%;
+        font-size: 8.4pt;
+      }
+
+      th, td {
+        padding: 5px 6px;
+      }
+
+      td code, th code {
+        font-size: 7.6pt;
+        padding: 1px 3px;
+        overflow-wrap: anywhere;
+      }
+
+      tr, pre, blockquote, .mermaid {
         page-break-inside: avoid;
+        break-inside: avoid;
       }
 
       a {
